@@ -1,0 +1,15 @@
+D:\ex\examen\DAL\bin\Debug\net8.0\DAL.deps.json
+D:\ex\examen\DAL\bin\Debug\net8.0\DAL.dll
+D:\ex\examen\DAL\bin\Debug\net8.0\DAL.pdb
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.GeneratedMSBuildEditorConfig.editorconfig
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.AssemblyInfoInputs.cache
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.AssemblyInfo.cs
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.csproj.CoreCompileInputs.cache
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.dll
+D:\ex\examen\DAL\obj\Debug\net8.0\refint\DAL.dll
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.pdb
+D:\ex\examen\DAL\obj\Debug\net8.0\ref\DAL.dll
+D:\ex\examen\DAL\bin\Debug\net8.0\DOMAIN.dll
+D:\ex\examen\DAL\bin\Debug\net8.0\DOMAIN.pdb
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.csproj.AssemblyReference.cache
+D:\ex\examen\DAL\obj\Debug\net8.0\DAL.csproj.Up2Date
