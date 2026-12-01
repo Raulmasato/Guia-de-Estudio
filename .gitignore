@@ -1,0 +1,9 @@
+# Compilados y archivos de Visual Studio: no se suben
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+packages/
+logs.txt
