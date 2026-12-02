@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BE;
+using Domain;
 using Servicios;
 
 namespace DAL
@@ -37,7 +37,7 @@ namespace DAL
     /// <summary>
     /// SINGLETON con los datos de prueba ("seed"). Simula la base de datos.
     /// Para pasar a SQL Server: crear UsuarioRepositorioSql : IUsuarioRepositorio
-    /// (ver docs/programacion/katas/kata-3-login-composite.md) y la BLL no cambia.
+    /// (ver docs/teoria/06-bases-de-datos.md) y la BLL no cambia.
     /// </summary>
     public sealed class BaseDeDatosMemoria
     {
@@ -93,21 +93,22 @@ namespace DAL
             Familia perfilVendedor = new Familia(21, "Vendedor");
             perfilVendedor.Agregar(ventas);
 
-            // --- Usuarios ---
+            Familia perfilAuditor = new Familia(22, "Auditor");
+            perfilAuditor.Agregar(consultaCompra);
+            perfilAuditor.Agregar(reportes);
+
+            // --- Los 2 usuarios de la demo ---
+            // admin: UN perfil con compuestas anidadas (Administrador → Operaciones → Ventas)
             Usuario admin = new Usuario(1, "admin", Encriptador.Hash("admin123"));
             admin.AsignarPermiso(perfilAdmin);
 
+            // vendedor: DOS perfiles ("su/sus perfil/es")
             Usuario vendedor = new Usuario(2, "vendedor", Encriptador.Hash("vende123"));
             vendedor.AsignarPermiso(perfilVendedor);
-
-            // Usuario con DOS asignaciones: un perfil + una patente suelta
-            Usuario supervisor = new Usuario(3, "supervisor", Encriptador.Hash("super123"));
-            supervisor.AsignarPermiso(perfilVendedor);
-            supervisor.AsignarPermiso(reportes);
+            vendedor.AsignarPermiso(perfilAuditor);
 
             Usuarios.Agregar(admin);
             Usuarios.Agregar(vendedor);
-            Usuarios.Agregar(supervisor);
         }
     }
 }

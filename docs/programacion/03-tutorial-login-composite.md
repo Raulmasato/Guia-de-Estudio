@@ -4,23 +4,21 @@
 > **Cómo usarlo:** la primera vez seguilo **escribiendo el código a mano** (no copies y pegues: escribir es lo que hace que se fije). Compilá en cada ✅. La segunda vez hacé la [Kata 3](katas/kata-3-login-composite.md) **sin** este tutorial.
 > Solución terminada para comparar: [soluciones/03-Login-Permisos-Composite](../../soluciones/03-Login-Permisos-Composite).
 
-**Tiempo estimado (primera vez):** 2 h 30 min. **Meta para el parcial:** 90 min.
+**Tiempo estimado (primera vez):** 2 h. **Meta para el parcial:** 90 min.
 
 ## Índice
 - [Paso 0. Analizar el enunciado (en papel)](#paso-0-analizar-el-enunciado-en-papel)
 - [Paso 1. Crear la solución y los proyectos](#paso-1-crear-la-solución-y-los-proyectos)
-- [Paso 2. BE: el patrón Composite](#paso-2-be-el-patrón-composite)
-- [Paso 3. BE: Usuario y excepción de negocio](#paso-3-be-usuario-y-excepción-de-negocio)
-- [Paso 4. Tests del Composite](#paso-4-tests-del-composite)
-- [Paso 5. Servicios: encriptar contraseñas](#paso-5-servicios-encriptar-contraseñas)
-- [Paso 6. DAL: repositorio y datos de prueba](#paso-6-dal-repositorio-y-datos-de-prueba)
-- [Paso 7. BLL: sesión, login y permisos](#paso-7-bll-sesión-login-y-permisos)
-- [Paso 8. Tests del login](#paso-8-tests-del-login)
-- [Paso 9. UI: formulario de login](#paso-9-ui-formulario-de-login)
-- [Paso 10. UI: pantalla principal con menú dinámico](#paso-10-ui-pantalla-principal-con-menú-dinámico)
-- [Paso 11. UI: Program.cs (dos usuarios en la misma ejecución)](#paso-11-ui-programcs-dos-usuarios-en-la-misma-ejecución)
-- [Paso 12. Probar la demo que pide el enunciado](#paso-12-probar-la-demo-que-pide-el-enunciado)
-- [Paso 13. Revisión final contra la grilla](#paso-13-revisión-final-contra-la-grilla)
+- [Paso 2. Domain: el patrón Composite](#paso-2-domain-el-patrón-composite)
+- [Paso 3. Domain: Usuario y excepción de negocio](#paso-3-domain-usuario-y-excepción-de-negocio)
+- [Paso 4. Servicios: encriptar contraseñas](#paso-4-servicios-encriptar-contraseñas)
+- [Paso 5. DAL: repositorio y los 2 usuarios](#paso-5-dal-repositorio-y-los-2-usuarios)
+- [Paso 6. BLL: sesión, login y permisos](#paso-6-bll-sesión-login-y-permisos)
+- [Paso 7. UI: formulario de login](#paso-7-ui-formulario-de-login)
+- [Paso 8. UI: pantalla principal con menú dinámico](#paso-8-ui-pantalla-principal-con-menú-dinámico)
+- [Paso 9. UI: Program.cs (dos usuarios en la misma ejecución)](#paso-9-ui-programcs-dos-usuarios-en-la-misma-ejecución)
+- [Paso 10. Probar: la demo con los 2 usuarios](#paso-10-probar-la-demo-con-los-2-usuarios)
+- [Paso 11. Revisión final contra la grilla](#paso-11-revisión-final-contra-la-grilla)
 - [Errores frecuentes y cómo resolverlos](#errores-frecuentes-y-cómo-resolverlos)
 
 ---
@@ -41,8 +39,8 @@
 | "perfil… con la misma concepción que en clase" | Un **perfil** es una `Familia` (la concepción de patentes y familias) |
 | "su/sus perfil/es" | Un usuario puede tener **varios** permisos asignados → `List<Componente>` |
 | "persistir… en una base de datos" + "puede hacerse en memoria" | Repositorio con **interfaz** en la DAL + implementación en memoria (y el script SQL listo por si lo piden) |
-| "n-layers" | Proyectos **BE, Servicios, DAL, BLL, UI** (+ **Tests**) |
-| "mostrar en un winform el acceso de dos usuarios diferentes" | Login → principal → **cerrar sesión** → login con **otro** usuario, en la misma ejecución |
+| "n-layers" | Proyectos **Domain, Servicios, DAL, BLL, UI** |
+| "mostrar en un winform el acceso de dos usuarios diferentes" | Se cargan **2 usuarios** y se prueba en vivo: login → principal → **cerrar sesión** → login con el **otro**. Esa demo es la prueba del programa: no hace falta un proyecto de tests |
 
 ### 0.2 Tabla de participantes de los patrones
 
@@ -105,23 +103,27 @@ classDiagram
     LoginBLL ..> Sesion
 ```
 
-### 0.4 Árbol de permisos de prueba (lo vas a cargar en el paso 6)
+### 0.4 Los 2 usuarios y sus permisos (los vas a cargar en el paso 5)
 
 ```
-Administrador (perfil)              Vendedor (perfil)
-├── Operaciones                     └── Ventas
-│   ├── Ventas                          ├── Alta de venta
-│   │   ├── Alta de venta               └── Consultar ventas
+USUARIO admin  → 1 perfil              USUARIO vendedor → 2 perfiles
+
+Administrador (perfil)                 Vendedor (perfil)
+├── Operaciones                        └── Ventas
+│   ├── Ventas                             ├── Alta de venta
+│   │   ├── Alta de venta                  └── Consultar ventas
 │   │   └── Consultar ventas
-│   └── Compras                     supervisor = perfil Vendedor + patente suelta "Reportes"
-│       ├── Alta de compra
-│       └── Consultar compras
+│   └── Compras                        Auditor (perfil)
+│       ├── Alta de compra             ├── Consultar compras
+│       └── Consultar compras          └── Reportes
 ├── Seguridad
 │   ├── Gestión de usuarios
 │   └── Gestión de permisos
 └── Reportes
 ```
-Fijate que hay una **compuesta dentro de una compuesta dentro de otra** (Administrador → Operaciones → Ventas). Eso demuestra que contemplaste "compuestas que contienen compuestas".
+Con estos 2 usuarios la demo muestra todo lo que pide el enunciado:
+- **admin**: una **compuesta dentro de una compuesta dentro de otra** (Administrador → Operaciones → Ventas), es decir, "compuestas que contienen compuestas".
+- **vendedor**: **dos perfiles** a la vez ("su/**sus** perfil/es") y un menú mucho más chico (no ve Seguridad ni el Alta de compra).
 
 ---
 
@@ -134,32 +136,30 @@ Fijate que hay una **compuesta dentro de una compuesta dentro de otra** (Adminis
    - Nombre del proyecto: `UI`
    - Nombre de la solución: `LoginPermisos`
    - Framework: **.NET Framework 4.8** (o 4.7.2)
-3. Clic derecho en la **solución** → *Agregar → Nuevo proyecto* → **Biblioteca de clases (.NET Framework)**. Creá cuatro: `BE`, `Servicios`, `DAL`, `BLL`.
-4. Clic derecho en la solución → *Agregar → Nuevo proyecto* → **Proyecto de prueba unitaria (.NET Framework)** → `Tests`.
-5. **Borrá** los `Class1.cs` de cada biblioteca y el `UnitTest1.cs` de Tests (clic derecho → Eliminar).
-6. **Referencias:** clic derecho en el proyecto → *Agregar → Referencia… → Proyectos* y tildá:
+3. Clic derecho en la **solución** → *Agregar → Nuevo proyecto* → **Biblioteca de clases (.NET Framework)**. Creá cuatro: `Domain`, `Servicios`, `DAL`, `BLL`.
+4. **Borrá** los `Class1.cs` de cada biblioteca (clic derecho → Eliminar).
+5. **Referencias:** clic derecho en el proyecto → *Agregar → Referencia… → Proyectos* y tildá:
 
    | Proyecto | Referencia a |
    |---|---|
    | `Servicios` | (nada) |
-   | `BE` | (nada) |
-   | `DAL` | BE, Servicios |
-   | `BLL` | BE, Servicios, DAL |
-   | `UI` | BE, BLL ← **NO DAL** |
-   | `Tests` | BE, Servicios, DAL, BLL |
+   | `Domain` | (nada) |
+   | `DAL` | Domain, Servicios |
+   | `BLL` | Domain, Servicios, DAL |
+   | `UI` | Domain, BLL ← **NO DAL** |
 
-7. Clic derecho en `UI` → **Establecer como proyecto de inicio** (queda en negrita).
-8. Verificá un proyecto: clic derecho → *Propiedades* → "Plataforma de destino: **.NET Framework 4.8**".
+6. Clic derecho en `UI` → **Establecer como proyecto de inicio** (queda en negrita).
+7. Verificá un proyecto: clic derecho → *Propiedades* → "Plataforma de destino: **.NET Framework 4.8**".
 
-✅ **Ctrl+Shift+B** → "Compilación: 6 correctos". Si algo falla acá, todavía no escribiste código: es un problema de plantilla o de referencias.
+✅ **Ctrl+Shift+B** → "Compilación: 5 correctos". Si algo falla acá, todavía no escribiste código: es un problema de plantilla o de referencias.
 
 > **¿Por qué Servicios?** El encriptador lo necesitan la DAL (para cargar las claves de prueba) y la BLL (para comparar al loguear). Si lo pusieras en la BLL, la DAL no lo podría usar (la DAL no puede referenciar a la BLL: sería circular). Una capa **transversal** que no depende de nadie resuelve el problema.
 
 ---
 
-## Paso 2. BE: el patrón Composite
+## Paso 2. Domain: el patrón Composite
 
-**⏱ 20 min.** En `BE`: clic derecho → *Agregar → Clase* → `Permisos.cs`. Vamos a poner las tres clases del Composite en este archivo (también podés hacer un archivo por clase).
+**⏱ 20 min.** En `Domain`: clic derecho → *Agregar → Clase* → `Permisos.cs`. Vamos a poner las tres clases del Composite en este archivo (también podés hacer un archivo por clase).
 
 ### 2.1 Componente (la clase abstracta)
 
@@ -170,7 +170,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace BE
+namespace Domain
 {
     public abstract class Componente
     {
@@ -316,16 +316,16 @@ Seguí escribiendo **en el mismo archivo**, debajo de `Componente`:
 
 ---
 
-## Paso 3. BE: Usuario y excepción de negocio
+## Paso 3. Domain: Usuario y excepción de negocio
 
-**⏱ 10 min.** En `BE` → *Agregar → Clase* → `Usuario.cs`:
+**⏱ 10 min.** En `Domain` → *Agregar → Clase* → `Usuario.cs`:
 
 ```csharp
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace BE
+namespace Domain
 {
     public class Usuario
     {
@@ -379,7 +379,7 @@ namespace BE
 }
 ```
 
-**Por qué `List<Componente>` y no `List<Familia>`:** el usuario puede tener un perfil **y también** una patente suelta (el `supervisor`). Gracias al Composite, el usuario **no necesita saber qué es cada cosa**: llama a `ObtenerPatentes()` sobre cada una.
+**Por qué `List<Componente>` y no `List<Familia>`:** el usuario puede tener **varios perfiles** (el `vendedor` tiene Vendedor y Auditor) o incluso una patente suelta. Gracias al Composite, el usuario **no necesita saber qué es cada cosa**: llama a `ObtenerPatentes()` sobre cada una.
 
 **`SelectMany` en criollo:** "por cada permiso, dame su lista de patentes y juntá todas en una sola lista". `Distinct()` saca las repetidas (si dos perfiles comparten Ventas). Si no te sale LINQ en el parcial, hacelo con dos `foreach` como en `Familia`.
 
@@ -387,101 +387,7 @@ namespace BE
 
 ---
 
-## Paso 4. Tests del Composite
-
-**⏱ 15 min.** Se hacen **ahora**, antes de seguir: si el Composite está mal, todo lo demás falla.
-
-En `Tests` → *Agregar → Clase* → `CompositeTests.cs`:
-
-```csharp
-using System;
-using BE;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Tests
-{
-    [TestClass]
-    public class CompositeTests
-    {
-        private Patente _altaVenta;
-        private Patente _consultaVenta;
-        private Patente _reportes;
-        private Familia _ventas;
-        private Familia _perfil;
-
-        [TestInitialize]   // se ejecuta ANTES de cada test: cada test arranca con datos limpios
-        public void Inicializar()
-        {
-            _altaVenta = new Patente(1, "Alta venta", "VENTA_ALTA");
-            _consultaVenta = new Patente(2, "Consulta venta", "VENTA_CONSULTA");
-            _reportes = new Patente(3, "Reportes", "REPORTES");
-            _ventas = new Familia(10, "Ventas");
-            _ventas.Agregar(_altaVenta);
-            _ventas.Agregar(_consultaVenta);
-            _perfil = new Familia(20, "Perfil");
-            _perfil.Agregar(_ventas);       // compuesta dentro de compuesta
-            _perfil.Agregar(_reportes);
-        }
-
-        [TestMethod]
-        public void ObtenerPatentes_FamiliaAnidada_DevuelveTodasLasHojas()
-        {
-            Assert.AreEqual(3, _perfil.ObtenerPatentes().Count);
-        }
-
-        [TestMethod]
-        public void Contiene_PatenteEnNivelProfundo_DevuelveTrue()
-        {
-            Assert.IsTrue(_perfil.Contiene(_altaVenta));
-        }
-
-        [TestMethod]
-        public void Agregar_Repetido_LanzaExcepcion()
-        {
-            Assert.ThrowsException<InvalidOperationException>(() => _ventas.Agregar(_altaVenta));
-        }
-
-        [TestMethod]
-        public void Agregar_GeneraCiclo_LanzaExcepcion()
-        {
-            Assert.ThrowsException<InvalidOperationException>(() => _ventas.Agregar(_perfil));
-        }
-
-        [TestMethod]
-        public void Agregar_EnUnaPatente_LanzaExcepcion()
-        {
-            Assert.ThrowsException<InvalidOperationException>(() => _reportes.Agregar(_altaVenta));
-        }
-
-        [TestMethod]
-        public void Usuario_ConDosPerfilesQueSeSolapan_NoRepitePatentes()
-        {
-            Usuario u = new Usuario(1, "x", "hash");
-            u.AsignarPermiso(_perfil);
-            u.AsignarPermiso(_ventas);   // ya está dentro de _perfil
-
-            Assert.AreEqual(3, u.ObtenerPatentes().Count);
-        }
-
-        [TestMethod]
-        public void TienePermiso_PatenteQueNoTiene_DevuelveFalse()
-        {
-            Usuario u = new Usuario(1, "x", "hash");
-            u.AsignarPermiso(_ventas);
-
-            Assert.IsTrue(u.TienePermiso("VENTA_ALTA"));
-            Assert.IsFalse(u.TienePermiso("REPORTES"));
-        }
-    }
-}
-```
-
-✅ *Prueba → Explorador de pruebas → Ejecutar todas* (**Ctrl+R, A**). Los 7 en **verde**.
-Si uno está en rojo: hacé clic en el test, leé "Mensaje" (dice *esperado X, real Y*) y poné un breakpoint (F9) en el método que falla. Clic derecho en el test → **Depurar**.
-
----
-
-## Paso 5. Servicios: encriptar contraseñas
+## Paso 4. Servicios: encriptar contraseñas
 
 **⏱ 5 min.** En `Servicios` → `Encriptador.cs`:
 
@@ -516,7 +422,7 @@ namespace Servicios
 
 ---
 
-## Paso 6. DAL: repositorio y datos de prueba
+## Paso 5. DAL: repositorio y los 2 usuarios
 
 **⏱ 15 min.** En `DAL` → `Repositorios.cs`:
 
@@ -526,7 +432,7 @@ namespace Servicios
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BE;
+using Domain;
 using Servicios;
 
 namespace DAL
@@ -621,20 +527,22 @@ namespace DAL
             Familia perfilVendedor = new Familia(21, "Vendedor");
             perfilVendedor.Agregar(ventas);
 
-            // --- Usuarios (con la clave hasheada) ---
+            Familia perfilAuditor = new Familia(22, "Auditor");
+            perfilAuditor.Agregar(consultaCompra);
+            perfilAuditor.Agregar(reportes);
+
+            // --- Los 2 usuarios de la demo (con la clave hasheada) ---
+            // admin: UN perfil con compuestas anidadas
             Usuario admin = new Usuario(1, "admin", Encriptador.Hash("admin123"));
             admin.AsignarPermiso(perfilAdmin);
 
+            // vendedor: DOS perfiles ("su/sus perfil/es")
             Usuario vendedor = new Usuario(2, "vendedor", Encriptador.Hash("vende123"));
             vendedor.AsignarPermiso(perfilVendedor);
-
-            Usuario supervisor = new Usuario(3, "supervisor", Encriptador.Hash("super123"));
-            supervisor.AsignarPermiso(perfilVendedor);   // un perfil…
-            supervisor.AsignarPermiso(reportes);         // …más una patente suelta
+            vendedor.AsignarPermiso(perfilAuditor);
 
             Usuarios.Agregar(admin);
             Usuarios.Agregar(vendedor);
-            Usuarios.Agregar(supervisor);
         }
     }
 }
@@ -646,7 +554,7 @@ namespace DAL
 
 ---
 
-## Paso 7. BLL: sesión, login y permisos
+## Paso 6. BLL: sesión, login y permisos
 
 **⏱ 20 min.**
 
@@ -655,7 +563,7 @@ namespace DAL
 En `BLL` → `Sesion.cs`:
 
 ```csharp
-using BE;
+using Domain;
 
 namespace BLL
 {
@@ -700,7 +608,7 @@ En `BLL` → `LoginBLL.cs`:
 
 ```csharp
 using System.Collections.Generic;
-using BE;
+using Domain;
 using DAL;
 using Servicios;
 
@@ -714,7 +622,7 @@ namespace BLL
         // Lo usa la UI: toma la "base" compartida.
         public LoginBLL() : this(BaseDeDatosMemoria.Instancia.Usuarios) { }
 
-        // Lo usan los tests: le pasan un repositorio propio y vacío.
+        // Permite pasarle otro repositorio (por ejemplo, uno SQL) sin tocar la BLL.
         public LoginBLL(IUsuarioRepositorio usuarios)
         {
             _usuarios = usuarios;
@@ -775,112 +683,7 @@ namespace BLL
 
 ---
 
-## Paso 8. Tests del login
-
-**⏱ 10 min.** En `Tests` → `LoginTests.cs`:
-
-```csharp
-using BE;
-using BLL;
-using DAL;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Servicios;
-
-namespace Tests
-{
-    [TestClass]
-    public class LoginTests
-    {
-        private LoginBLL _login;
-
-        [TestInitialize]
-        public void Inicializar()
-        {
-            // Repositorio PROPIO del test: no depende de los datos de prueba de la app.
-            IUsuarioRepositorio repo = new UsuarioRepositorioMemoria();
-            Usuario ana = new Usuario(1, "ana", Encriptador.Hash("clave1"));
-            ana.AsignarPermiso(new Patente(1, "Reportes", "REPORTES"));
-            repo.Agregar(ana);
-            _login = new LoginBLL(repo);
-        }
-
-        // La Sesion es un Singleton: si un test la deja abierta, el siguiente falla. Se limpia siempre.
-        [TestCleanup]
-        public void Limpiar()
-        {
-            if (Sesion.Instancia.EstaLogueado) _login.Logout();
-        }
-
-        [TestMethod]
-        public void Login_CredencialesCorrectas_IniciaSesion()
-        {
-            _login.Login("ana", "clave1");
-
-            Assert.IsTrue(Sesion.Instancia.EstaLogueado);
-            Assert.AreEqual("ana", Sesion.Instancia.UsuarioActual.NombreUsuario);
-        }
-
-        [TestMethod]
-        public void Login_PasswordIncorrecta_LanzaExcepcionYNoIniciaSesion()
-        {
-            Assert.ThrowsException<ReglaDeNegocioException>(() => _login.Login("ana", "mala"));
-            Assert.IsFalse(Sesion.Instancia.EstaLogueado);
-        }
-
-        [TestMethod]
-        public void Login_CamposVacios_LanzaExcepcion()
-        {
-            Assert.ThrowsException<ReglaDeNegocioException>(() => _login.Login("", ""));
-        }
-
-        [TestMethod]
-        public void Login_ConSesionYaIniciada_LanzaExcepcion()
-        {
-            _login.Login("ana", "clave1");
-
-            Assert.ThrowsException<ReglaDeNegocioException>(() => _login.Login("ana", "clave1"));
-        }
-
-        [TestMethod]
-        public void Logout_ConSesion_CierraSesion()
-        {
-            _login.Login("ana", "clave1");
-
-            _login.Logout();
-
-            Assert.IsFalse(Sesion.Instancia.EstaLogueado);
-        }
-
-        [TestMethod]
-        public void PermisoBLL_UsuarioLogueado_RespondeSegunSusPermisos()
-        {
-            PermisoBLL permisos = new PermisoBLL();
-            Assert.IsFalse(permisos.TienePermiso("REPORTES"));   // sin sesión: nada
-
-            _login.Login("ana", "clave1");
-
-            Assert.IsTrue(permisos.TienePermiso("REPORTES"));
-            Assert.IsFalse(permisos.TienePermiso("ADMIN_USUARIOS"));
-        }
-
-        [TestMethod]
-        public void DatosDePrueba_VendedorNoVeSeguridad_AdminSi()
-        {
-            IUsuarioRepositorio repo = BaseDeDatosMemoria.Instancia.Usuarios;
-
-            Assert.IsTrue(repo.BuscarPorNombre("admin").TienePermiso("ADMIN_USUARIOS"));
-            Assert.IsFalse(repo.BuscarPorNombre("vendedor").TienePermiso("ADMIN_USUARIOS"));
-            Assert.IsTrue(repo.BuscarPorNombre("supervisor").TienePermiso("REPORTES"));
-        }
-    }
-}
-```
-
-✅ **Ctrl+R, A** → 14 tests en verde (7 + 7). **Todo el negocio funciona y todavía no hiciste ni un formulario.** Esa es la ventaja de las capas.
-
----
-
-## Paso 9. UI: formulario de login
+## Paso 7. UI: formulario de login
 
 **⏱ 15 min.**
 
@@ -899,7 +702,7 @@ Seleccionás cada control y le cambiás las propiedades en la ventana **Propieda
 | TextBox | `txtPassword` | **UseSystemPasswordChar = True** (muestra ●●●), TabIndex = 1 |
 | Button | `btnIngresar` | Text = `Ingresar`, TabIndex = 2 |
 | Label | `lblError` | Text = (vacío), **ForeColor = Firebrick**, AutoSize = False, ancho como el form |
-| Label | `lblAyuda` | ForeColor = Gray, Text = `Prueba: admin/admin123 · vendedor/vende123 · supervisor/super123` |
+| Label | `lblAyuda` | ForeColor = Gray, Text = `Prueba: admin/admin123 · vendedor/vende123` |
 | **El form** | `FormLogin` | Text = `Iniciar sesión`, **AcceptButton = btnIngresar** (Enter = Ingresar), FormBorderStyle = FixedDialog, MaximizeBox = False, StartPosition = CenterScreen |
 
 > **Siempre cambiá el (Name) antes de programar.** `textBox1` y `button1` restan puntos en "claridad del código".
@@ -910,7 +713,7 @@ Doble clic en el botón **Ingresar** → VS crea `btnIngresar_Click` y te lleva 
 ```csharp
 using System;
 using System.Windows.Forms;
-using BE;
+using Domain;
 using BLL;
 
 namespace UI
@@ -948,7 +751,7 @@ namespace UI
 
 ---
 
-## Paso 10. UI: pantalla principal con menú dinámico
+## Paso 8. UI: pantalla principal con menú dinámico
 
 **⏱ 25 min.** Es **el corazón del ejercicio**: *"evidenciar la generación del menú acorde a su/sus perfil/es"*.
 
@@ -975,7 +778,7 @@ Clic derecho en `UI` → *Agregar → Formulario (Windows Forms)* → `FormPrinc
 ```csharp
 using System;
 using System.Windows.Forms;
-using BE;
+using Domain;
 using BLL;
 
 namespace UI
@@ -1083,7 +886,7 @@ GenerarMenu → CrearItem(Administrador)                  Familia → submenú "
 
 ---
 
-## Paso 11. UI: Program.cs (dos usuarios en la misma ejecución)
+## Paso 9. UI: Program.cs (dos usuarios en la misma ejecución)
 
 **⏱ 5 min.** Abrí `Program.cs` y reemplazá el `Application.Run(new FormLogin());` por el ciclo:
 
@@ -1129,9 +932,9 @@ namespace UI
 
 ---
 
-## Paso 12. Probar la demo que pide el enunciado
+## Paso 10. Probar: la demo con los 2 usuarios
 
-Hacé exactamente este recorrido (es lo que vas a mostrarle al profesor):
+Esta es **la prueba del programa**: ejecutás y hacés este recorrido con los 2 usuarios (es lo que le mostrás al profesor). Si todo da lo esperado, está funcionando.
 
 | # | Acción | Resultado esperado | Qué demuestra |
 |---|---|---|---|
@@ -1140,24 +943,26 @@ Hacé exactamente este recorrido (es lo que vas a mostrarle al profesor):
 | 3 | `admin` / `admin123` | Principal con **Sesión, Administrador** → Operaciones → Ventas/Compras, Seguridad, Reportes | Compuestas anidadas |
 | 4 | Administrador → Operaciones → Ventas → Alta de venta | "Abriendo: Alta de venta (VENTA_ALTA)" | Funcionalidad accesible |
 | 5 | Sesión → Cerrar sesión | Vuelve el login | Logout |
-| 6 | `vendedor` / `vende123` | Solo **Sesión, Vendedor** → Ventas | **Otro usuario, otro menú** ✅ |
-| 7 | Cerrar sesión → `supervisor` / `super123` | **Vendedor** + **Reportes** (dos entradas) | "Su/**sus** perfil/es" ✅ |
+| 6 | `vendedor` / `vende123` | **Sesión, Vendedor** → Ventas y **Auditor** → Consultar compras, Reportes. **No** aparecen Seguridad ni Alta de compra | **Otro usuario, otro menú** y **dos perfiles** ✅ |
+| 7 | Auditor → Reportes | "Abriendo: Reportes (REPORTES)" | Funciona el segundo perfil |
 
-Si en el parcial te queda tiempo: sacá capturas de los pasos 3, 6 y 7 o mostralas en vivo.
+Si en el parcial te queda tiempo, sacá capturas de los pasos 3 y 6 (los dos menús lado a lado) o mostralo en vivo.
+
+> **Ojo con el encabezado del parcial:** pide *"generar casos de prueba con las herramientas que usted desee"* (en el 1er parcial te marcaron que no había). Esta demo **es** tu herramienta: copiá la tabla de arriba como comentario en `Program.cs` o en un README, para que se vea que los casos de prueba están pensados.
 
 ---
 
-## Paso 13. Revisión final contra la grilla
+## Paso 11. Revisión final contra la grilla
 
 | Ítem (20 c/u) | Verificación | ✅ |
 |---|---|---|
 | **Patrones** | Composite con sus 3 participantes + recursión + validación de ciclos y duplicados; Singleton (Sesión y base en memoria); Repository con interfaz. Comentarios `// PATRÓN …` en cada clase | |
 | **Interfaz** | Login con clave oculta, Enter para ingresar y errores visibles; menú generado; dos usuarios en la misma ejecución | |
-| **Capas** | 6 proyectos .NET Framework; **UI sin referencia a DAL**; la BLL con 4 reglas; los forms sin lógica | |
+| **Capas** | 5 proyectos .NET Framework; **UI sin referencia a DAL**; la BLL con 4 reglas; los forms sin lógica | |
 | **Persistencia** | `IUsuarioRepositorio` + memoria + datos compartidos por el Singleton; script SQL disponible | |
-| **Claridad** | Controles con nombre (`txtUsuario`, no `textBox1`); sin `using` grises (Ctrl+K, Ctrl+D para formatear); comentarios `///`; **14 tests en verde** | |
+| **Claridad** | Controles con nombre (`txtUsuario`, no `textBox1`); sin `using` grises (Ctrl+K, Ctrl+D para formatear); comentarios `///`; la demo del paso 10 recorrida completa | |
 
-Último control antes de entregar: *Compilar → **Recompilar solución*** → 0 errores → **Ctrl+R, A** → todo verde.
+Último control antes de entregar: *Compilar → **Recompilar solución*** → 0 errores → **F5** y repetir la demo del paso 10.
 
 ---
 
@@ -1165,16 +970,15 @@ Si en el parcial te queda tiempo: sacá capturas de los pasos 3, 6 y 7 o mostral
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| `CS0246: The type or namespace name 'Usuario' could not be found` | Falta el `using BE;` o la referencia al proyecto | Ctrl + . sobre la palabra en rojo → "using BE;". Si no aparece, agregá la referencia (paso 1.6) |
-| `CS0122: 'Sesion.Iniciar(Usuario)' is inaccessible due to its protection level` | Llamaste a un método `internal` desde otro proyecto (UI o Tests) | Usá `LoginBLL.Login` y `LoginBLL.Logout`, que son públicos |
+| `CS0246: The type or namespace name 'Usuario' could not be found` | Falta el `using Domain;` o la referencia al proyecto | Ctrl + . sobre la palabra en rojo → "using Domain;". Si no aparece, agregá la referencia (paso 1.5) |
+| `CS0122: 'Sesion.Iniciar(Usuario)' is inaccessible due to its protection level` | Llamaste a un método `internal` desde otro proyecto (la UI) | Usá `LoginBLL.Login` y `LoginBLL.Logout`, que son públicos |
 | `CS0534: 'Patente' does not implement inherited abstract member…` | Te faltó un `override` | Ctrl + . → "Implementar clase abstracta" |
 | `CS0115: no suitable method found to override` | Escribiste `override` en algo que no es `virtual`/`abstract`, o el nombre o los parámetros no coinciden | Compará la firma con la de `Componente` |
-| `CS0060: Inconsistent accessibility` | Una clase `public` expone algo de una clase que no es `public` | Poné `public` en las clases de BE (por defecto son `internal`) |
-| Visual Studio no deja agregar la referencia (circular) | Intentaste DAL → BLL | Las referencias van solo hacia abajo; lo que comparten DAL y BLL va en BE o Servicios |
+| `CS0060: Inconsistent accessibility` | Una clase `public` expone algo de una clase que no es `public` | Poné `public` en las clases de Domain (por defecto son `internal`) |
+| Visual Studio no deja agregar la referencia (circular) | Intentaste DAL → BLL | Las referencias van solo hacia abajo; lo que comparten DAL y BLL va en Domain o Servicios |
 | "No se puede iniciar un proyecto con un tipo de resultado de biblioteca de clases" | El proyecto de inicio no es la UI | Clic derecho en UI → Establecer como proyecto de inicio |
 | `StackOverflowException` al loguear | Ciclo en el árbol de permisos | Falta la validación `if (componente.Contiene(this))` en `Familia.Agregar` |
-| El menú aparece duplicado al volver a loguear | Reutilizaste el mismo `FormPrincipal` | Creá uno nuevo en cada vuelta (el `using (new FormPrincipal())` del paso 11) |
-| Un test pasa solo, pero falla cuando corren todos | La Sesion (Singleton) quedó abierta por otro test | El `[TestCleanup]` con `Logout` del paso 8 |
+| El menú aparece duplicado al volver a loguear | Reutilizaste el mismo `FormPrincipal` | Creá uno nuevo en cada vuelta (el `using (new FormPrincipal())` del paso 9) |
 | El evento Click no hace nada | Renombraste el método del evento a mano y se desconectó | En Propiedades → ⚡ → volvé a elegir el método en el evento Click |
 | Al renombrar el form da errores en `Program.cs` | Dijiste "No" al renombrar las referencias | Cambiá `new Form1()` por `new FormLogin()` |
 

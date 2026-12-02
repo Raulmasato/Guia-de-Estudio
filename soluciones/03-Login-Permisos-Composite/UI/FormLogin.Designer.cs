@@ -80,7 +80,7 @@ namespace UI
             this.lblAyuda.Location = new System.Drawing.Point(24, 156);
             this.lblAyuda.Name = "lblAyuda";
             this.lblAyuda.Size = new System.Drawing.Size(276, 40);
-            this.lblAyuda.Text = "Prueba: admin/admin123 · vendedor/vende123 · supervisor/super123";
+            this.lblAyuda.Text = "Prueba: admin/admin123 · vendedor/vende123";
             //
             // FormLogin
             //

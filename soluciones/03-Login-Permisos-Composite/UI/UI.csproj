@@ -7,8 +7,8 @@
     <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
   <ItemGroup>
-    <!-- La UI conoce BE y BLL. NUNCA referencia DAL. -->
-    <ProjectReference Include="..\BE\BE.csproj" />
+    <!-- La UI conoce Domain y BLL. NUNCA referencia DAL. -->
+    <ProjectReference Include="..\Domain\Domain.csproj" />
     <ProjectReference Include="..\BLL\BLL.csproj" />
   </ItemGroup>
 </Project>

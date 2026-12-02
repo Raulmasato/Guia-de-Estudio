@@ -2,13 +2,13 @@
 
 > ⚠️ **Usalas para corregirte, no para copiar.** Primero hacé la kata correspondiente, después comparalas.
 
-Todas son **.NET Framework 4.8 con C# 7.3**, en capas y con un proyecto de **tests MSTest**. Se verificó que compilan y que pasan los 54 tests.
+Todas son **.NET Framework 4.8 con C# 7.3** y en capas. Se verificó que compilan. La 01, la 02 y la 04 tienen un proyecto de **tests MSTest** (36 tests, todos pasan). La 03 no tiene proyecto de tests: se prueba con la demo de los 2 usuarios.
 
 | Carpeta | Proyectos | Qué muestra |
 |---|---|---|
 | `01-Observer-Clima` | UI (consola), BE, DAL, BLL, Tests | El 1er parcial corregido: Observer completo, BLL con reglas, Singleton de datos en memoria |
 | `02-Logger-Decorator-Factory-Adapter` | UI (consola), BE, DAL, BLL, Tests | El 2do parcial corregido: los destinos son adapters, los decoradores se apilan y la factory arma todo |
-| `03-Login-Permisos-Composite` | UI (**WinForms**), BE, Servicios, DAL, BLL, Tests | El ejercicio de la foto: menú generado recursivamente según el perfil; usuarios `admin/admin123`, `vendedor/vende123`, `supervisor/super123` |
+| `03-Login-Permisos-Composite` | UI (**WinForms**), Domain, Servicios, DAL, BLL | El ejercicio de la foto: menú generado recursivamente según el perfil; usuarios `admin/admin123` (1 perfil) y `vendedor/vende123` (2 perfiles) |
 | `04-Restaurante-BOM` | Dominio, Tests | El código del diagrama del Tema 1 (BOM, conversión de unidades, stock por sucursal, movimientos) |
 
 ## Cómo abrirlas
@@ -26,5 +26,5 @@ Están en formato **SDK** con `<TargetFramework>net48</TargetFramework>` (que es
 | Adapter | `02-.../DAL/Adaptadores.cs` (+ adaptees en `DAL/Externos/`) |
 | Decorator | `02-.../BLL/Decoradores.cs` |
 | Factory | `02-.../BLL/LoggerFactory.cs` |
-| Composite | `03-.../BE/Permisos.cs` + `UI/FormPrincipal.cs` (recorrido recursivo para el menú) |
+| Composite | `03-.../Domain/Permisos.cs` + `UI/FormPrincipal.cs` (recorrido recursivo para el menú) |
 | Polimorfismo con interfaz | `04-.../Dominio/Productos.cs` (`IVendible`) |
