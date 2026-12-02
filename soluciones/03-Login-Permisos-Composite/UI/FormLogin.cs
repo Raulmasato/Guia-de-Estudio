@@ -1,6 +1,6 @@
 using System;
 using System.Windows.Forms;
-using BE;
+using Domain;
 using BLL;
 
 namespace UI

@@ -19,17 +19,17 @@
 | "no accesibles… no deberán ser visibles" | El menú se **genera** con lo que el usuario tiene (no se crea todo y se oculta) |
 | "su/sus perfil/es" | Un usuario puede tener **varios** perfiles → `List<Componente>` en `Usuario` |
 | "login/logout" | Caso de uso en la BLL + sesión (**Singleton**) |
-| "n-layers" | BE, DAL, BLL, UI (+ Servicios para encriptar) |
+| "n-layers" | Domain, DAL, BLL, UI (+ Servicios para encriptar) |
 | "persistir… en una base de datos" / "puede ser en memoria" | Repositorio con interfaz + datos de prueba en memoria; tener el [script SQL](../../teoria/06-bases-de-datos.md#2-composite-en-una-base-de-datos-usuarios-y-perfiles) |
 | "dos usuarios diferentes" | La UI tiene que permitir loguear a uno, cerrar sesión y loguear a otro |
 
 ## Hitos
 
-- [ ] **H1**: solución WinForms (.NET Framework) + BE, Servicios, DAL, BLL y Tests.
-- [ ] **H2**: BE: `Componente` (abstract), `Patente`, `Familia`, `Usuario`. Tests del Composite (anidado, duplicado, ciclo).
+- [ ] **H1**: solución WinForms (.NET Framework) + Domain, Servicios, DAL y BLL.
+- [ ] **H2**: Domain: `Componente` (abstract), `Patente`, `Familia` (sin duplicados ni ciclos) y `Usuario`.
 - [ ] **H3**: Servicios: `Encriptador.Hash(string)` con SHA-256.
-- [ ] **H4**: DAL: `IUsuarioRepositorio` + memoria + Singleton con datos de prueba: **al menos 2 usuarios con perfiles distintos** y una familia que contenga otra familia.
-- [ ] **H5**: BLL: `Sesion` (Singleton), `LoginBLL` (Login con validaciones, Logout) y `PermisoBLL`. Tests.
+- [ ] **H4**: DAL: `IUsuarioRepositorio` + memoria + Singleton con datos de prueba: **2 usuarios con perfiles distintos** (uno de ellos con **dos** perfiles) y una familia que contenga otra familia.
+- [ ] **H5**: BLL: `Sesion` (Singleton), `LoginBLL` (Login con validaciones, Logout) y `PermisoBLL`.
 - [ ] **H6**: `FormLogin` (con `UseSystemPasswordChar`, `AcceptButton` y un label de error).
 - [ ] **H7**: `FormPrincipal` con un `MenuStrip` que tiene solo "Sesión → Cerrar sesión" y un método **recursivo** que agrega el resto según los permisos.
 - [ ] **H8**: `Program` con un ciclo login → principal → cerrar sesión → login.
@@ -72,12 +72,11 @@ Seguridad: si dijeras "el usuario no existe", un atacante podría averiguar qué
 |---|---|
 | El menú del vendedor **no tiene** las opciones de administración (ni ocultas) | |
 | Una familia contiene a otra familia en los datos de prueba | |
-| Un usuario tiene **dos** asignaciones (perfil + patente o dos perfiles) | |
+| Un usuario tiene **dos** perfiles | |
 | Las claves se guardan con hash | |
 | La UI no referencia DAL; los forms no tienen lógica (solo llaman a la BLL) | |
 | `Sesion` es Singleton (constructor privado) | |
-| Tests: Composite (≥4) + Login (≥4) en verde | |
-| Se puede demostrar: admin entra, ve todo, cierra sesión; vendedor entra y ve solo Ventas | |
+| La demo funciona: admin entra, ve todo y cierra sesión; vendedor entra y ve solo Ventas + Auditor | |
 
-Usuarios de la solución: `admin/admin123`, `vendedor/vende123`, `supervisor/super123`.
+Usuarios de la solución: `admin/admin123` y `vendedor/vende123`.
 Solución: [soluciones/03-Login-Permisos-Composite](../../../soluciones/03-Login-Permisos-Composite).

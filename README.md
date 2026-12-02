@@ -46,7 +46,7 @@ Guía para preparar **teoría, diagramas y programación** de la materia, armada
 |---|---|---|
 | [01-Observer-Clima](soluciones/01-Observer-Clima) | Observer, Singleton, Repository | 11 |
 | [02-Logger-Decorator-Factory-Adapter](soluciones/02-Logger-Decorator-Factory-Adapter) | Decorator, Factory, Adapter, Facade | 16 |
-| [03-Login-Permisos-Composite](soluciones/03-Login-Permisos-Composite) | Composite, Singleton, Repository (WinForms) | 18 |
+| [03-Login-Permisos-Composite](soluciones/03-Login-Permisos-Composite) | Composite, Singleton, Repository (WinForms) | — (se prueba con la demo de 2 usuarios) |
 | [04-Restaurante-BOM](soluciones/04-Restaurante-BOM) | Dominio del Tema 1 (BOM, conversión, stock) | 9 |
 
 Detalles y cómo abrirlas: [soluciones/README.md](soluciones/README.md). **Mis parciales originales** quedan en `1er parcial/` y `2doParcialKingEdwin/`, sin tocar, como registro.

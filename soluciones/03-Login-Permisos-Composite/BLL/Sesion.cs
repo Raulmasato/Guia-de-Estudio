@@ -1,4 +1,4 @@
-using BE;
+using Domain;
 
 namespace BLL
 {
