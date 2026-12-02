@@ -2,6 +2,7 @@
 
 **Es el ejercicio de la foto del parcial.** Grilla: 20 patrones · 20 UI · 20 capas · 20 persistencia · 20 claridad.
 **Tiempo objetivo:** 1.ª vez sin límite → 2.ª vez 2 h → 3.ª vez 90 min.
+**¿Primera vez?** Hacé antes el [tutorial paso a paso](../03-tutorial-login-composite.md) y después volvé acá para hacerlo sin ayuda.
 
 ## Enunciado (del parcial)
 
