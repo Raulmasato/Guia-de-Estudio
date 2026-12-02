@@ -33,6 +33,7 @@ Guía para preparar **teoría, diagramas y programación** de la materia, armada
 - [Setup .NET Framework y C# 7.3](docs/programacion/00-setup-net-framework.md)
 - [Receta para resolver un práctico en capas](docs/programacion/01-receta-n-capas.md)
 - [Casos de prueba con MSTest](docs/programacion/02-pruebas-unitarias.md)
+- 🧭 **[Tutorial paso a paso: login + permisos Composite (WinForms)](docs/programacion/03-tutorial-login-composite.md)**: el ejercicio de la foto resuelto y explicado línea por línea
 - **Katas** (ejercicios para repetir hasta dominarlos):
   - [Kata 0: cada patrón en 10 minutos](docs/programacion/katas/kata-0-calentamiento.md)
   - [Kata 1: rehacer el 1er parcial (Observer en capas)](docs/programacion/katas/kata-1-observer-clima.md)
@@ -65,8 +66,8 @@ Ajustalo a la fecha del parcial. Cada sesión empieza con **2 patrones de la Kat
 | 5 | [Riesgos](docs/teoria/02-gestion-de-riesgos.md) + escribir la respuesta P2 a mano | **Kata 2**, 1.ª vuelta |
 | 6 | [Proceso de software](docs/teoria/01-proceso-de-software.md) | Terminar la Kata 2 y compararla con la solución |
 | 7 | [POO y UML](docs/teoria/05-poo-y-uml.md) | [Método de diagramas](docs/diagramas/01-metodo-diagrama-de-clases.md) + **restaurante** en papel (30 min) |
-| 8 | Repaso: banco de preguntas P3-P9 | **Kata 3**, 1.ª vuelta (parte 1: BE, DAL, BLL y tests) |
-| 9 | [Bases de datos](docs/teoria/06-bases-de-datos.md) | Kata 3, parte 2 (WinForms) |
+| 8 | Repaso: banco de preguntas P3-P9 | **[Tutorial login + Composite](docs/programacion/03-tutorial-login-composite.md)**, pasos 0-8 |
+| 9 | [Bases de datos](docs/teoria/06-bases-de-datos.md) | Tutorial, pasos 9-13 (WinForms) → al día siguiente, Kata 3 sin el tutorial |
 | 10 | Banco P10-P18 | **Kata 1**, 2.ª vuelta (90 min) |
 | 11 | Repasar los ❌ del registro de errores | **Kata 2**, 2.ª vuelta (90 min) |
 | 12 | **Simulacro A**: teoría | Simulacro A: práctica |
