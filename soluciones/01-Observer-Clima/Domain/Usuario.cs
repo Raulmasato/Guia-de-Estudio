@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 
-namespace BE
+namespace Domain
 {
     /// <summary>
     /// OBSERVADOR CONCRETO. Guarda las notificaciones en vez de escribir en consola:
-    /// la entidad no sabe nada de la pantalla (eso es de la UI) y así se puede testear.
+    /// la entidad no sabe nada de la pantalla (eso es de la UI) y así la UI decide cómo mostrarlas.
     /// </summary>
     public class Usuario : IObservador, IEntidadConNombre
     {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using BE;
+using Domain;
 using DAL;
 
 namespace BLL
@@ -69,7 +69,7 @@ namespace BLL
 
         public ConsolaDecorator(ILogger componente) : this(componente, Console.Out) { }
 
-        // TextWriter inyectable: en los tests se usa un StringWriter.
+        // TextWriter: por defecto la consola, pero se puede mandar a otro destino.
         public ConsolaDecorator(ILogger componente, TextWriter salida) : base(componente)
         {
             _salida = salida;

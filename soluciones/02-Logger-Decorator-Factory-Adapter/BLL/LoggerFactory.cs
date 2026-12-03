@@ -1,5 +1,5 @@
 using System;
-using BE;
+using Domain;
 using DAL;
 using DAL.Externos;
 

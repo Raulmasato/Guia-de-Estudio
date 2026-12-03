@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Dominio
+namespace Domain
 {
     /// <summary>Stock de UNA materia prima en UNA sucursal (clase de asociación).</summary>
     public class Stock

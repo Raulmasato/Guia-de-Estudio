@@ -67,7 +67,7 @@ Ingeniería de requerimientos: **obtención** (entrevistas, cuestionarios, obser
 - **Validación:** *¿construimos el producto correcto?* (es lo que el cliente necesita).
 
 **Niveles de prueba:**
-1. **Unitarias**: una clase o método aislado (lo que hacés con MSTest).
+1. **Unitarias**: una clase o método aislado (se automatizan con frameworks como MSTest o NUnit).
 2. **Integración**: varias piezas juntas (BLL + DAL).
 3. **Sistema**: todo el sistema contra los requisitos.
 4. **Aceptación**: el cliente valida (alfa y beta).

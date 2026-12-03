@@ -1,6 +1,6 @@
 using System;
 
-namespace BE
+namespace Domain
 {
     public enum Severidad
     {

@@ -28,7 +28,7 @@ La cascada ejecuta las fases en secuencia (requisitos, diseño, implementación,
 ### P5. ¿Qué es una arquitectura en capas? ¿Qué responsabilidad tiene cada capa?
 <details><summary>Respuesta guía</summary>
 
-Es un estilo arquitectónico que organiza el sistema en niveles lógicos, donde cada capa ofrece servicios a la superior y solo depende de la inferior. Típicamente: **UI** (presentación: captura y muestra datos), **BLL** (reglas de negocio, validaciones y casos de uso), **DAL** (persistencia: acceso a la base de datos, archivos o memoria) y **BE** (entidades del dominio, compartidas por todas). Puede sumarse una capa de **Servicios** transversales (encriptación, logs). Se implementa con un proyecto por capa y referencias en un solo sentido; la UI nunca accede directamente a la DAL. Ventajas: mantenibilidad, reutilización, testeo independiente y trabajo en paralelo. Desventaja: más complejidad. No hay que confundir *layer* (lógico) con *tier* (físico).
+Es un estilo arquitectónico que organiza el sistema en niveles lógicos, donde cada capa ofrece servicios a la superior y solo depende de la inferior. Típicamente: **UI** (presentación: captura y muestra datos), **BLL** (reglas de negocio, validaciones y casos de uso), **DAL** (persistencia: acceso a la base de datos, archivos o memoria) y **Domain** (también llamada BE o Entidades: las clases del dominio, compartidas por todas). Puede sumarse una capa de **Servicios** transversales (encriptación, logs). Se implementa con un proyecto por capa y referencias en un solo sentido; la UI nunca accede directamente a la DAL. Ventajas: mantenibilidad, reutilización, testeo independiente y trabajo en paralelo. Desventaja: más complejidad. No hay que confundir *layer* (lógico) con *tier* (físico).
 </details>
 
 ### P6. Explique el patrón Decorator. Participantes y un ejemplo.
@@ -76,10 +76,10 @@ Los tres encapsulan la creación de objetos. **Simple Factory**: una clase con u
 Ambas son relaciones todo-parte. En la **agregación** (rombo vacío) la parte puede existir independientemente del todo y compartirse (una patente puede pertenecer a varias familias). En la **composición** (rombo lleno) la parte depende del todo: se crea y se destruye con él y no se comparte (un detalle de venta no existe sin su venta).
 </details>
 
-### P14. ¿Qué es una prueba unitaria? ¿Cómo la implementó?
+### P14. ¿Qué es un caso de prueba? ¿Y una prueba unitaria?
 <details><summary>Respuesta guía</summary>
 
-Es una prueba automatizada que verifica el comportamiento de una unidad mínima de código (un método o una clase) de forma aislada. Se estructura en **Arrange** (preparar los datos), **Act** (ejecutar el método) y **Assert** (verificar el resultado esperado). En .NET Framework usé un *Proyecto de prueba unitaria (MSTest)* con `[TestClass]`, `[TestMethod]`, `[TestInitialize]` y aserciones como `Assert.AreEqual` y `Assert.ThrowsException`. Se prueban el camino feliz y los casos de error (validaciones de la BLL). Permiten detectar regresiones al modificar el código.
+Un **caso de prueba** es un conjunto de condiciones de entrada, pasos de ejecución y **resultado esperado** que permite verificar si una funcionalidad cumple su requisito; se considera exitoso si el resultado obtenido coincide con el esperado. Deben cubrir el camino feliz y los casos de error (por ejemplo, las validaciones de negocio) y los valores límite. Una **prueba unitaria** es un caso de prueba automatizado que verifica una unidad mínima de código (un método o una clase) de forma aislada; se estructura en preparar los datos, ejecutar y verificar (Arrange, Act, Assert) y se escribe con frameworks como MSTest o NUnit. En mis prácticos los casos de prueba se ejecutan en una demo: el programa recorre casos numerados, muestra el resultado esperado y el obtenido, y así se presenta funcionando.
 </details>
 
 ### P15. Requerimientos funcionales y no funcionales: defina y dé ejemplos.

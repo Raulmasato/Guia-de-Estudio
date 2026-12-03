@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using BE;
+using Domain;
 using DAL.Externos;
 
 namespace DAL

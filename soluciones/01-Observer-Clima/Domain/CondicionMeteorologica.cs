@@ -1,6 +1,6 @@
 using System;
 
-namespace BE
+namespace Domain
 {
     /// <summary>El "mensaje" que viaja del sujeto a los observadores.</summary>
     public class CondicionMeteorologica

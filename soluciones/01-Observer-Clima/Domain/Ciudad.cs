@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace BE
+namespace Domain
 {
     /// <summary>SUJETO CONCRETO: guarda el estado (clima actual) y avisa cuando cambia.</summary>
     public class Ciudad : ISujeto, IEntidadConNombre

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using BE;
+using Domain;
 using DAL;
 
 namespace BLL
 {
     /// <summary>
     /// Fachada de negocio para los logs. La UI solo conoce esta clase
-    /// (y los enums de BE): no sabe que existen adapters, decoradores ni DAL.
+    /// (y los enums de Domain): no sabe que existen adapters, decoradores ni DAL.
     /// </summary>
     public class LogBLL
     {
@@ -18,7 +18,7 @@ namespace BLL
         public LogBLL(TipoLogger tipo, Severidad minima, bool mostrarEnConsola)
             : this(LoggerFactory.Crear(tipo, LoggerFactory.RutaPorDefecto, minima, mostrarEnConsola)) { }
 
-        // Para los tests: se inyecta cualquier ILogger.
+        // Permite pasarle cualquier ILogger ya armado.
         public LogBLL(ILogger logger)
         {
             _logger = logger;

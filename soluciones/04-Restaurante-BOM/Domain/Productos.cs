@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Dominio
+namespace Domain
 {
     public class Categoria
     {
