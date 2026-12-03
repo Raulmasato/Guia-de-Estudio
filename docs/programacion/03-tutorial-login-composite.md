@@ -245,6 +245,8 @@ namespace DAL
 
 **¿Qué es un `static` constructor?** Se ejecuta solo, **una vez**, la primera vez que alguien usa la clase. Por eso los datos ya están cargados cuando la BLL busca un usuario.
 
+> **¿Y si fuera con base de datos?** Los métodos serían los mismos (`BuscarPorNombre`), pero por dentro harían un `SELECT` a SQL Server. La BLL no cambia. Está explicado paso a paso en [El repositorio: en memoria y en SQL Server](04-repositorio-memoria-y-sql.md).
+
 ✅ **Compilá.**
 
 ---

@@ -33,6 +33,7 @@ Guía para preparar **teoría, diagramas y programación** de la materia, armada
 - [Setup .NET Framework y C# 7.3](docs/programacion/00-setup-net-framework.md)
 - [Receta para resolver un práctico en capas](docs/programacion/01-receta-n-capas.md)
 - [Casos de prueba: la demo en vivo delante de los profesores](docs/programacion/02-casos-de-prueba-demo.md)
+- [El repositorio: en memoria y en SQL Server](docs/programacion/04-repositorio-memoria-y-sql.md)
 - 🧭 **[Tutorial paso a paso: login + permisos Composite (WinForms)](docs/programacion/03-tutorial-login-composite.md)**: el ejercicio de la foto resuelto y explicado línea por línea
 - **Katas** (ejercicios para repetir hasta dominarlos):
   - [Kata 0: cada patrón en 10 minutos](docs/programacion/katas/kata-0-calentamiento.md)
@@ -44,10 +45,10 @@ Guía para preparar **teoría, diagramas y programación** de la materia, armada
 ### Soluciones de referencia (código que compila, con su demo de casos de prueba)
 | Solución | Patrones | Demo |
 |---|---|---|
-| [01-Observer-Clima](soluciones/01-Observer-Clima) | Observer, Singleton, Repository | Consola, 9 casos |
-| [02-Logger-Decorator-Factory-Adapter](soluciones/02-Logger-Decorator-Factory-Adapter) | Decorator, Factory, Adapter, Facade | Consola, 6 casos |
-| [03-Login-Permisos-Composite](soluciones/03-Login-Permisos-Composite) | Composite, Repository (estilo de clase) | WinForms, 2 usuarios |
-| [04-Restaurante-BOM](soluciones/04-Restaurante-BOM) | Dominio del Tema 1 (BOM, conversión, stock) | Consola, 9 casos |
+| [01-Observer-Clima](soluciones/01-Observer-Clima) | Observer | Consola, 8 casos |
+| [02-Logger-Decorator-Factory-Adapter](soluciones/02-Logger-Decorator-Factory-Adapter) | Decorator, Factory, Adapter | Consola, 4 casos |
+| [03-Login-Permisos-Composite](soluciones/03-Login-Permisos-Composite) | Composite | WinForms, 2 usuarios |
+| [04-Restaurante-BOM](soluciones/04-Restaurante-BOM) | Dominio del Tema 1 (BOM, conversión, stock) | Consola, 6 casos |
 
 Detalles y cómo abrirlas: [soluciones/README.md](soluciones/README.md). **Mis parciales originales** quedan en `1er parcial/` y `2doParcialKingEdwin/`, sin tocar, como registro.
 

@@ -46,9 +46,9 @@ namespace BLL
 - No había **ninguna regla de negocio**: se podía suscribir dos veces al mismo usuario, crear ciudades sin nombre o duplicadas, etc.
 
 **Cómo se corrige** (ver [soluciones/01-Observer-Clima](../soluciones/01-Observer-Clima)):
-- `CiudadBLL` y `UsuarioBLL` con **casos de uso**: `Registrar`, `Obtener`, `ReportarClima`, `Suscribir`, `Desuscribir`.
-- Cada caso de uso **valida** (nombre obligatorio, duplicados, temperatura en rango, ciudad existente) y lanza `ReglaDeNegocioException`.
-- La BLL **usa la DAL** a través de una interfaz (`IRepositorio<T>`).
+- `ClimaService` (static) con `AgregarCiudad`, `ObtenerCiudades` y `ActualizarClima`, y `SuscripcionService` (static) con `Suscribir` y `Desuscribir`.
+- Las reglas (ciudad repetida, suscripción repetida, temperatura fuera de rango) lanzan `throw new Exception("...")`.
+- La BLL **usa la DAL**: `MemoryRepository` (static) guarda las ciudades y las suscripciones.
 - La UI **solo** habla con la BLL.
 
 ### Error 2: "Implementación del patrón incompleta"
@@ -69,7 +69,7 @@ Comparado con eso, a tu parcial le faltaba **la parte del patrón que pasa por l
 | No permitir **suscribir dos veces** al mismo usuario | Control de duplicados en `MemoyRepository.Suscribir` |
 | Restos de otro ejemplo: `// Crear revistas`, `"Nueva noticia publicada"` | Mostraba que el código venía del ejemplo de revistas sin adaptarlo al clima |
 
-> **Sobre la solución de referencia de esta guía** ([01-Observer-Clima](../soluciones/01-Observer-Clima)): agrega cosas que **no son obligatorias** para la cátedra, como la interfaz `ISujeto`, el estado guardado en la ciudad, las notificaciones en una lista en vez de consola y las validaciones con excepción propia. Están bien y no restan, pero con el nivel del profesor alcanza. **Lo que sí no puede faltar:** la interfaz del observador, el sujeto que recorre a sus suscriptos y llama a `Actualizar`, y que todo pase por BLL → DAL.
+> **La solución de referencia de esta guía** ([01-Observer-Clima](../soluciones/01-Observer-Clima)) sigue el estilo del profesor: `IObserver`, `Usuario` que escribe en consola, `ClimaService` como sujeto y `MemoryRepository` con el diccionario de suscripciones. **Lo que no puede faltar:** la interfaz del observador, el sujeto que recorre a sus suscriptos y les llama `Actualizar`, y que todo pase por BLL → DAL.
 
 ### Error 3: el repositorio genérico usaba reflection
 
@@ -81,7 +81,7 @@ Funciona, pero es frágil y más complicado de lo necesario. El profesor usa un 
 
 ### Error 4: sin casos de prueba
 
-El encabezado lo pide: *"Generar casos de prueba con las herramientas que usted desee para cada punto."* No había **ninguno**: el `Program` solo creaba objetos y escribía en consola. **Corrección:** armar el `Program` como **casos de prueba numerados**, donde cada caso dice qué se espera y muestra qué pasó, incluidos los errores de negocio. Es la herramienta que vas a usar al mostrar el programa funcionando delante de los profesores. Ver [programacion/02-casos-de-prueba-demo.md](programacion/02-casos-de-prueba-demo.md) y la demo de 9 casos en [01-Observer-Clima/UI/Program.cs](../soluciones/01-Observer-Clima/UI/Program.cs).
+El encabezado lo pide: *"Generar casos de prueba con las herramientas que usted desee para cada punto."* No había **ninguno**: el `Program` solo creaba objetos y escribía en consola. **Corrección:** armar el `Program` como **casos de prueba numerados**, donde cada caso dice qué se espera y muestra qué pasó, incluidos los errores de negocio. Es la herramienta que vas a usar al mostrar el programa funcionando delante de los profesores. Ver [programacion/02-casos-de-prueba-demo.md](programacion/02-casos-de-prueba-demo.md) y la demo de 8 casos en [01-Observer-Clima/UI/Program.cs](../soluciones/01-Observer-Clima/UI/Program.cs).
 
 ---
 
@@ -100,9 +100,9 @@ Todo estaba en **un solo proyecto** (`ConsoleApp1`): entidad `Log`, interfaz, de
 UI  ──► BLL ──► DAL ──► Domain
  └──────────────────────► Domain
 Domain : Log, Severidad, TipoLogger
-DAL : ILogger, LoggerMemoria, adaptadores (archivo, SQL) y las "librerías externas"
-BLL : decoradores, LoggerFactory, LogBLL (validaciones)
-UI  : Program (solo conoce LogBLL y los enums)
+DAL : ILogger, LoggerMemoria, ArchivoDeTexto (la "librería externa") y ArchivoLoggerAdapter
+BLL : decoradores, LoggerFactory y LogService (static, con la validación)
+UI  : Program (solo conoce LogService y los enums)
 ```
 
 ### Error 2: "No aplica correctamente el patrón Decorador"
@@ -128,11 +128,11 @@ internal class Logger : LoggerDecorator      // ❌ un "decorador" que recibe ti
 | `Logger` recibía `TipoArchivo` y `path` | Elegir el destino según un tipo es trabajo de la **Factory**, no del decorador. Mezclaste dos patrones en una clase. |
 | No había dos decoradores **apilados** | La gracia del Decorator es combinar: `new Filtro(new Consola(new Archivo()))`. |
 
-**Corrección:** `abstract class LoggerDecorator : ILogger` que **contiene** un `ILogger` y delega. Decoradores concretos: `FiltroSeveridadDecorator` (descarta lo de menor severidad) y `ConsolaDecorator` (muestra y delega). Los destinos (`LoggerMemoria`, `ArchivoLoggerAdapter`, `SqlLoggerAdapter`) son componentes concretos.
+**Corrección:** `abstract class LoggerDecorator : ILogger` que **contiene** un `ILogger` y delega. Decoradores concretos: `FiltroSeveridadDecorator` (descarta lo de menor severidad) y `ConsolaDecorator` (muestra y delega). Los destinos (`LoggerMemoria` y `ArchivoLoggerAdapter`) son componentes concretos.
 
 ### Error 3: "Faltó Factory"
 
-Tenías un `enum TipoArchivo { SQL, FILE }`, pero nada lo usaba. **Corrección:** `LoggerFactory.Crear(TipoLogger tipo, ...)` con un `switch` que hace el `new` del destino correcto y lo envuelve con los decoradores pedidos. Quien pide un logger recibe un `ILogger` y no sabe qué clase concreta hay detrás.
+Tenías un `enum TipoArchivo { SQL, FILE }`, pero nada lo usaba. **Corrección:** `LoggerFactory.Crear(TipoLogger tipo)` con un `switch` que hace el `new` del destino correcto. Después `LogService.Configurar` le pone los decoradores pedidos. Quien usa el logger recibe un `ILogger` y no sabe qué clase concreta hay detrás.
 
 ### Error 4: "Faltó Adapter"
 
@@ -140,11 +140,11 @@ Tu `LogsRepository` tenía `Write(string)` y `ReadAll(): string[]`, una interfaz
 
 ```
 ILogger (Target)  ◄── ArchivoLoggerAdapter ──contiene──► ArchivoDeTexto (Adaptee: EscribirLinea / LeerLineas)
-                      Store(Log)  → convierte Log → "fecha|severidad|mensaje" → EscribirLinea
+                      Store(Log)  → convierte Log → "fecha;severidad;mensaje" → EscribirLinea
                       GetAll()    → LeerLineas → parsea cada línea → List<Log>
 ```
 
-Lo mismo para SQL: `SqlLoggerAdapter` traduce `Log` ↔ fila (`Dictionary<string, object>`) del `MotorSqlSimulado`.
+Con SQL sería igual: un adapter que traduce `Log` ↔ fila de una tabla. La versión simplificada de la guía usa solo el archivo, que alcanza para mostrar el patrón.
 
 ### Errores de código que no te marcaron, pero existen
 
@@ -157,7 +157,7 @@ Lo mismo para SQL: `SqlLoggerAdapter` traduce `Log` ↔ fila (`Dictionary<string
 | `message`, `Severity1` | Convención de C#: propiedades en PascalCase y en un solo idioma: `Mensaje`, `Severidad` |
 | `AgregarLog`: el `foreach` agrega **otra vez el primer log** y hace `return` | Bug: a partir del segundo log, nunca se guarda el nuevo, se duplica el primero |
 | `using System.Net.Mail; using System.Reflection; using System.Xml.Schema;` sin usar | Ruido: muestra código pegado sin entender |
-| `LogsRepository` todo `static` | No se puede reemplazar por otra implementación. Mejor una instancia que implemente una interfaz |
+| `LogsRepository` todo `static` haciendo de destino | Un `static` está bien para un repositorio (lo usa el profesor), pero un **destino de logs** tiene que ser una **instancia** que implemente `ILogger`, para poder decorarlo y crearlo con la Factory |
 
 ---
 

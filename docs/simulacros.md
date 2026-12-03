@@ -26,7 +26,7 @@
 </details>
 
 ### Práctica 2: código (90 min)
-Implementar en **capas** (.NET Framework) el **pago de cuotas** del gimnasio: `PagoBLL.Pagar(dni, medio)` calcula el total con **Strategy**, elige la estrategia con una **Factory** a partir de un `enum MedioPago`, registra el pago en un repositorio en memoria y valida que el socio exista y que no haya pagado ya el mes. Todo pago se registra en un log usando el **Decorator** de consola que hiciste en la Kata 2. **Casos de prueba** para cada medio de pago y cada validación.
+Implementar en **capas** (.NET Framework) el **pago de cuotas** del gimnasio: `PagoService.Pagar(dni, medio)` calcula el total con **Strategy**, elige la estrategia con una **Factory** a partir de un `enum MedioPago`, registra el pago en un repositorio en memoria y valida que el socio exista y que no haya pagado ya el mes. Todo pago se registra en un log usando el **Decorator** de consola que hiciste en la Kata 2. **Casos de prueba** para cada medio de pago y cada validación.
 
 ---
 

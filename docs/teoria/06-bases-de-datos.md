@@ -59,6 +59,8 @@ Para armar el árbol en C#: se leen todos los permisos, se crea un `Patente` o u
 
 ## 3. ADO.NET (cómo se ve un repositorio SQL)
 
+> Explicación paso a paso, comparada con la versión en memoria: [El repositorio: en memoria y en SQL Server](../programacion/04-repositorio-memoria-y-sql.md).
+
 En .NET Framework, `System.Data.SqlClient` ya viene incluido (Agregar referencia → System.Data).
 
 ```csharp

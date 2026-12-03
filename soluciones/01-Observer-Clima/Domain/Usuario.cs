@@ -1,30 +1,21 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Domain
 {
-    /// <summary>
-    /// OBSERVADOR CONCRETO. Guarda las notificaciones en vez de escribir en consola:
-    /// la entidad no sabe nada de la pantalla (eso es de la UI) y así la UI decide cómo mostrarlas.
-    /// </summary>
-    public class Usuario : IObservador, IEntidadConNombre
+    // PATRÓN OBSERVER - OBSERVADOR CONCRETO
+    public class Usuario : IObserver
     {
-        private readonly List<CondicionMeteorologica> _notificaciones = new List<CondicionMeteorologica>();
+        public int Id { get; set; }
 
-        public Usuario(string nombre)
+        public string Nombre { get; set; }
+
+        public void Actualizar(Ciudad ciudad, Clima clima)
         {
-            Nombre = nombre;
-        }
-
-        public string Nombre { get; private set; }
-
-        public IReadOnlyList<CondicionMeteorologica> Notificaciones
-        {
-            get { return _notificaciones.AsReadOnly(); }
-        }
-
-        public void Actualizar(CondicionMeteorologica condicion)
-        {
-            _notificaciones.Add(condicion);
+            Console.WriteLine($"   -> Soy {Nombre} y me llegó: {ciudad.Nombre} {clima.Descripcion} {clima.Temperatura} °C");
         }
     }
 }

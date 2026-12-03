@@ -60,6 +60,7 @@ public sealed class Sesion
 }
 ```
 **Error típico:** dejar el constructor `public` (entonces no es Singleton). **Contra:** es estado global (cualquier parte del programa lo modifica) y aumenta el acoplamiento.
+**En los ejemplos de clase** se usa una clase `static` (como `LoginService.UsuarioLogueado` o `MemoryRepository`), que también garantiza una sola copia. Si te preguntan la diferencia: una clase `static` no se puede instanciar ni pasar como parámetro y no implementa interfaces; el Singleton es un objeto común del que hay uno solo.
 
 ### 3.2 Factory: Simple Factory / Factory Method / Abstract Factory (creacionales)
 
@@ -85,7 +86,6 @@ classDiagram
     }
     ILogger <|.. LoggerMemoria
     ILogger <|.. ArchivoLoggerAdapter
-    ILogger <|.. SqlLoggerAdapter
     LoggerFactory ..> ILogger : crea
 ```
 
@@ -99,7 +99,7 @@ public static class LoggerFactory
         {
             case TipoLogger.Memoria: return new LoggerMemoria();
             case TipoLogger.Archivo: return new ArchivoLoggerAdapter(new ArchivoDeTexto("logs.txt"));
-            default: throw new ArgumentException("Tipo no soportado");
+            default: throw new Exception("Tipo no soportado");
         }
     }
 }
@@ -146,12 +146,12 @@ classDiagram
 ```csharp
 public class ArchivoLoggerAdapter : ILogger            // implementa el Target
 {
-    private readonly ArchivoDeTexto _archivo;          // contiene el Adaptee
-    public ArchivoLoggerAdapter(ArchivoDeTexto archivo) { _archivo = archivo; }
+    private ArchivoDeTexto archivo;                    // contiene el Adaptee
+    public ArchivoLoggerAdapter(ArchivoDeTexto archivo) { this.archivo = archivo; }
 
     public void Store(Log log)                         // traduce: Log → string
     {
-        _archivo.EscribirLinea(log.Fecha.ToString("o") + "|" + (int)log.Severidad + "|" + log.Mensaje);
+        archivo.EscribirLinea(log.Fecha + ";" + log.Severidad + ";" + log.Mensaje);
     }
     public List<Log> GetAll() { /* traduce: string[] → List<Log> */ }
 }
@@ -174,7 +174,7 @@ classDiagram
     }
     class LoggerDecorator {
         <<abstract>>
-        #ILogger componente
+        #ILogger logger
         +Store(Log)
         +GetAll()
     }
@@ -188,10 +188,10 @@ classDiagram
 ```csharp
 public abstract class LoggerDecorator : ILogger
 {
-    protected readonly ILogger Componente;
-    protected LoggerDecorator(ILogger componente) { Componente = componente; }
-    public virtual void Store(Log log) { Componente.Store(log); }       // delega
-    public virtual List<Log> GetAll() { return Componente.GetAll(); }
+    protected ILogger logger;
+    public LoggerDecorator(ILogger logger) { this.logger = logger; }
+    public virtual void Store(Log log) { logger.Store(log); }           // delega
+    public virtual List<Log> GetAll() { return logger.GetAll(); }
 }
 
 public class ConsolaDecorator : LoggerDecorator
@@ -199,13 +199,13 @@ public class ConsolaDecorator : LoggerDecorator
     public ConsolaDecorator(ILogger c) : base(c) { }
     public override void Store(Log log)
     {
-        Console.WriteLine(log);   // AGREGA comportamiento
+        Console.WriteLine("[CONSOLA] " + log.Mensaje);   // AGREGA comportamiento
         base.Store(log);          // y DELEGA
     }
 }
 
 // Uso: se apilan
-ILogger logger = new FiltroSeveridadDecorator(new ConsolaDecorator(new LoggerMemoria()), Severidad.Media);
+ILogger logger = new FiltroSeveridadDecorator(new ConsolaDecorator(new LoggerMemoria()));
 ```
 **Cómo darte cuenta de que lo hiciste bien:** (1) el decorador base es **abstracto**; (2) **recibe un Componente en el constructor**; (3) cada decorador concreto **llama a `base.Metodo()`** (o al componente); (4) podés apilar dos o más; (5) el objeto del fondo **no es un decorador**.
 **Error típico (tu 2do parcial):** hacer que Archivo y SQL sean decoradores, o que el decorador no delegue.
@@ -222,11 +222,9 @@ classDiagram
         <<abstract>>
         +Nombre
         +Agregar(Componente)
-        +Quitar(Componente)
-        +ObtenerPatentes() List~Patente~
+        +ObtenerHijos() List~Componente~
     }
     class Patente {
-        +Codigo
     }
     class Familia {
         -List~Componente~ hijos
@@ -239,60 +237,101 @@ classDiagram
 ```csharp
 public abstract class Componente
 {
-    public string Nombre { get; protected set; }
+    public string Nombre { get; set; }
     public abstract void Agregar(Componente c);
-    public abstract List<Patente> ObtenerPatentes();
+    public abstract List<Componente> ObtenerHijos();
 }
 public class Patente : Componente                       // hoja
 {
-    public override void Agregar(Componente c) { throw new InvalidOperationException(); }
-    public override List<Patente> ObtenerPatentes() { return new List<Patente> { this }; }
+    public override void Agregar(Componente c) { throw new Exception("Una patente no tiene hijos"); }
+    public override List<Componente> ObtenerHijos() { return new List<Componente>(); }
 }
 public class Familia : Componente                       // compuesto
 {
-    private readonly List<Componente> _hijos = new List<Componente>();
-    public override void Agregar(Componente c) { _hijos.Add(c); }
-    public override List<Patente> ObtenerPatentes()     // recursión
-    {
-        List<Patente> r = new List<Patente>();
-        foreach (Componente h in _hijos) r.AddRange(h.ObtenerPatentes());
-        return r;
-    }
+    private List<Componente> hijos = new List<Componente>();   // List<Componente>: patentes u otras familias
+    public override void Agregar(Componente c) { hijos.Add(c); }
+    public override List<Componente> ObtenerHijos() { return hijos; }
+}
+
+// El cliente recorre el árbol con RECURSIÓN (en el login: para armar el menú)
+private ToolStripMenuItem CrearItem(Componente c)
+{
+    ToolStripMenuItem item = new ToolStripMenuItem(c.Nombre);
+    if (c is Patente)
+        item.Click += (s, e) => MessageBox.Show("Abriendo: " + c.Nombre);
+    else
+        foreach (Componente hijo in c.ObtenerHijos())
+            item.DropDownItems.Add(CrearItem(hijo));
+    return item;
 }
 ```
 **Dos variantes:** *transparente* (`Agregar` está en Componente y la hoja lanza una excepción; es la de GoF) o *segura* (`Agregar` solo en Compuesto). Decí cuál usaste.
-**Detalle que suma puntos:** evitar **ciclos** (que una familia se contenga a sí misma) y **duplicados**.
+**Detalle que suma (opcional):** no permitir agregar dos veces el mismo hijo.
+Código completo: [soluciones/03-Login-Permisos-Composite](../../soluciones/03-Login-Permisos-Composite) y el [tutorial](../programacion/03-tutorial-login-composite.md).
 
 ### 3.6 Observer (comportamiento)
 
 **Intención:** definir una dependencia **uno a muchos**: cuando un objeto (**sujeto**) cambia de estado, **todos sus dependientes (observadores) son notificados** automáticamente.
-**Participantes:** **Sujeto** (interfaz: `Suscribir`, `Desuscribir`, `Notificar`) · **SujetoConcreto** (tiene **estado** y la lista de observadores) · **Observador** (interfaz: `Actualizar`) · **ObservadorConcreto**.
+**Participantes:** **Sujeto** (tiene la lista de observadores y los notifica: `Suscribir`, `Desuscribir`, `Notificar`) · **Observador** (interfaz: `Actualizar`) · **ObservadorConcreto** (implementa `Actualizar`). En la versión de GoF el sujeto también tiene una interfaz, pero no es obligatoria.
 **Modelos:** *push* (el sujeto manda el dato en `Actualizar(dato)`) o *pull* (el observador le pide el estado al sujeto).
 **En los enunciados:** "notificar", "suscribirse", "avisar cuando cambia", alertas de stock, clima, noticias. En .NET existen `event` / `delegate` (son un Observer del lenguaje), pero en el examen **implementalo con interfaces**.
 
 ```mermaid
 classDiagram
-    class ISujeto {
+    class IObserver {
         <<interface>>
-        +Suscribir(IObservador)
-        +Desuscribir(IObservador)
-        +Notificar()
+        +Actualizar(Ciudad, Clima)
     }
-    class IObservador {
-        <<interface>>
-        +Actualizar(CondicionMeteorologica)
+    class Usuario {
+        +Nombre
+        +Actualizar(Ciudad, Clima)
     }
-    class Ciudad {
-        -List~IObservador~ observadores
-        +CondicionActual
-        +CambiarCondicion(c)
+    class ClimaService {
+        <<static>>
+        +ActualizarClima(Ciudad, Clima)$
+        -Notificar(Ciudad, Clima)$
     }
-    ISujeto <|.. Ciudad
-    IObservador <|.. Usuario
-    Ciudad o-- "0..*" IObservador
+    class MemoryRepository {
+        <<static>>
+        -Dictionary~Ciudad, List~Usuario~~ suscripciones$
+        +ObtenerSuscriptos(Ciudad)$ List~Usuario~
+    }
+    IObserver <|.. Usuario
+    ClimaService ..> MemoryRepository : pide los suscriptos
+    ClimaService ..> IObserver : Actualizar()
 ```
-Código completo: [soluciones/01-Observer-Clima/Domain](../../soluciones/01-Observer-Clima/Domain).
-**Versión de la cátedra (resolución del profesor del parcial del clima):** el **sujeto es un servicio de la BLL** (`ClimaService.ActualizarClima` → `Notificar`), las suscripciones se guardan en la DAL (`Dictionary<Ciudad, List<Usuario>>`) y el `Usuario` (observador) escribe la notificación en consola. No usa una interfaz `ISujeto`. Las dos formas son válidas; la mínima indispensable es: **interfaz del observador + un sujeto que guarda la lista de suscriptos y les llama `Actualizar`**.
+```csharp
+public interface IObserver                              // OBSERVADOR
+{
+    void Actualizar(Ciudad ciudad, Clima clima);
+}
+
+public class Usuario : IObserver                        // OBSERVADOR CONCRETO
+{
+    public string Nombre { get; set; }
+    public void Actualizar(Ciudad ciudad, Clima clima)
+    {
+        Console.WriteLine("Soy " + Nombre + " y me llegó: " + ciudad.Nombre + " " + clima.Temperatura + " °C");
+    }
+}
+
+public static class ClimaService                        // SUJETO (en la BLL)
+{
+    public static void ActualizarClima(Ciudad ciudad, Clima clima)
+    {
+        ciudad.ClimaActual = clima;       // cambia el estado...
+        Notificar(ciudad, clima);         // ...y avisa
+    }
+
+    private static void Notificar(Ciudad ciudad, Clima clima)
+    {
+        foreach (Usuario usuario in MemoryRepository.ObtenerSuscriptos(ciudad))
+            usuario.Actualizar(ciudad, clima);
+    }
+}
+```
+Es como lo resolvió el profesor en el parcial del clima: el **sujeto es un servicio de la BLL** y las suscripciones se guardan en la DAL (`Dictionary<Ciudad, List<Usuario>>`). En el ejemplo de clase de las revistas, el sujeto es la propia `Revista`, que tiene la lista de suscriptores adentro. Las dos formas son válidas. Lo mínimo indispensable: **interfaz del observador + un sujeto que tiene la lista de suscriptos y les llama `Actualizar`**.
+Código completo: [soluciones/01-Observer-Clima](../../soluciones/01-Observer-Clima).
 **Error típico (tu 1er parcial):** que las suscripciones y la notificación no pasen por la BLL ni por la DAL, y que se pueda suscribir dos veces al mismo usuario.
 
 ### 3.7 Memento (comportamiento) — visto en clase
@@ -393,11 +432,11 @@ public abstract class Exportador
 
 ### 3.11 Facade (estructural)
 
-**Intención:** dar una **interfaz unificada y simple** a un conjunto de interfaces de un subsistema. **Tu BLL funciona como fachada**: la UI llama a `LogBLL.Registrar()` y no sabe de factories, adapters ni decoradores.
+**Intención:** dar una **interfaz unificada y simple** a un conjunto de interfaces de un subsistema. **Tu BLL funciona como fachada**: la UI llama a `LogService.Registrar()` y no sabe de factories, adapters ni decoradores.
 
 ### 3.12 Repository (no es GoF, pero se usa en todos los TP)
 
-**Intención:** abstraer el acceso a datos detrás de una **interfaz tipo colección** (`Agregar`, `Eliminar`, `BuscarPorX`, `ObtenerTodos`). La BLL depende de `IRepositorio`, y la implementación (memoria, SQL, archivo) se cambia sin tocar el negocio.
+**Intención:** juntar en una clase de la DAL todo el acceso a los datos (`Agregar`, `Eliminar`, `BuscarPorX`, `ObtenerTodos`). La BLL le pide los datos al repositorio y no sabe si están en memoria, en SQL o en un archivo. En los TP se hace en memoria con una clase `static`; con **DAO + Factory** se puede elegir entre memoria y SQL. Explicación completa: [repositorio en memoria y en SQL](../programacion/04-repositorio-memoria-y-sql.md).
 
 ---
 
