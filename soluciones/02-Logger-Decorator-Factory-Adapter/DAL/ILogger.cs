@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using BE;
+using Domain;
 
 namespace DAL
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace BE
+namespace Domain
 {
     // ============================================================
     // PATRÓN OBSERVER (comportamiento)

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using BE;
+using Domain;
 using DAL;
 
 namespace BLL
@@ -18,7 +18,7 @@ namespace BLL
         // Constructor que usa la UI.
         public CiudadBLL() : this(BaseDeDatosMemoria.Instancia.Ciudades) { }
 
-        // Constructor que usan los tests (inyección de dependencias).
+        // Permite pasarle otro repositorio (por ejemplo, uno SQL) sin tocar la BLL.
         public CiudadBLL(IRepositorio<Ciudad> repositorio)
         {
             _repositorio = repositorio;

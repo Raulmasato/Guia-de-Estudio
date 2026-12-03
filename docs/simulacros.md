@@ -55,8 +55,8 @@ Hacer la **Kata 3 (login + Composite)** completa en 90 minutos, **sin mirar nada
 
 | Ítem | 0 | 10 | 20 |
 |---|---|---|---|
-| **Patrones** | Ausentes o mal aplicados | Presentes pero falta algún participante o no se usan | Todos los participantes, usados y testeados |
+| **Patrones** | Ausentes o mal aplicados | Presentes pero falta algún participante o no se usan | Todos los participantes, usados y con un caso de la demo que lo muestra |
 | **Interfaz** | No funciona | Funciona pero no muestra lo pedido o no maneja los errores | Demuestra todo lo pedido y muestra los errores de negocio |
 | **Capas** | Un solo proyecto | Proyectos, pero la BLL está vacía o la UI usa la DAL | Proyectos con las referencias correctas y la BLL con reglas |
 | **Persistencia** | No hay | Listas sueltas en la UI o la BLL | Repositorios con interfaz en la DAL |
-| **Claridad** | No compila o el código es confuso | Compila, pero con código muerto, nombres malos o sin tests | Limpio, documentado y con tests en verde |
+| **Claridad** | No compila o el código es confuso | Compila, pero con código muerto, nombres malos o sin casos de prueba | Limpio, documentado y con una demo de casos de prueba que da lo esperado |

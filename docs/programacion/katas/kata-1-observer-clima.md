@@ -16,13 +16,12 @@ Un servicio meteorológico publica el clima de distintas **ciudades**. Los **usu
 
 ## Hitos (marcá cada uno)
 
-- [ ] **H1 (5 min)**: solución con UI (Consola .NET Framework), BE, DAL, BLL y Tests; referencias correctas; compila.
-- [ ] **H2**: en BE: `ISujeto`, `IObservador`, `CondicionMeteorologica`, `Ciudad : ISujeto`, `Usuario : IObservador`, `ReglaDeNegocioException`.
-- [ ] **H3**: test `CambiarCondicion_ConDosSuscriptos_AmbosRecibenLaNotificacion` en verde **antes** de hacer la BLL.
+- [ ] **H1 (5 min)**: solución con UI (Consola .NET Framework), Domain, DAL y BLL; referencias correctas; compila.
+- [ ] **H2**: en Domain: `ISujeto`, `IObservador`, `CondicionMeteorologica`, `Ciudad : ISujeto`, `Usuario : IObservador`, `ReglaDeNegocioException`.
+- [ ] **H3**: en `Program`, un primer caso rápido sin BLL: una ciudad, dos usuarios suscriptos, `CambiarCondicion` → los dos reciben la notificación. Probá el patrón **antes** de hacer la BLL (después lo borrás).
 - [ ] **H4**: en DAL: `IRepositorio<T>` + implementación en memoria (sin reflection) + Singleton con los datos.
 - [ ] **H5**: `CiudadBLL` y `UsuarioBLL` con **todas** las validaciones del enunciado.
-- [ ] **H6**: al menos 1 test por validación.
-- [ ] **H7**: `Program` que demuestra: 2 ciudades, 2 usuarios, suscripción múltiple, desuscripción y un error de negocio capturado.
+- [ ] **H6**: `Program` armado como **casos de prueba** numerados ([cómo](../02-casos-de-prueba-demo.md)): 2 ciudades, 2 usuarios, suscripción múltiple, desuscripción, el estado guardado en la ciudad y **un caso por cada validación**.
 
 ## Pistas (abrí de a una, solo si te trabás más de 10 minutos)
 
@@ -33,7 +32,7 @@ Tres métodos: `Suscribir(IObservador)`, `Desuscribir(IObservador)` y `Notificar
 
 <details><summary>Pista 2: ¿dónde se escribe en pantalla?</summary>
 
-En ningún lugar de BE. `Usuario.Actualizar(c)` agrega `c` a una `List<CondicionMeteorologica>`. La UI la recorre y la imprime.
+En ningún lugar de Domain. `Usuario.Actualizar(c)` agrega `c` a una `List<CondicionMeteorologica>`. La UI la recorre y la imprime.
 </details>
 
 <details><summary>Pista 3: las dos BLL no ven las mismas ciudades</summary>
@@ -54,9 +53,9 @@ Si cada BLL hace `new RepositorioMemoria<Ciudad>()`, cada una tiene su propia li
 | La UI **no** tiene `using DAL;` ni referencia a DAL | |
 | Existen `ISujeto` **y** `IObservador` | |
 | `Ciudad` tiene `CondicionActual` y `CambiarCondicion` llama a `Notificar` | |
-| Ninguna clase de BE usa `Console` | |
+| Ninguna clase de Domain usa `Console` | |
 | Cada validación del enunciado lanza `ReglaDeNegocioException` desde la BLL | |
-| Hay tests del patrón **y** de la BLL, y todos están en verde | |
+| La demo tiene casos del patrón **y** de cada regla de la BLL, y cada uno da lo que dice "Esperado" | |
 | No hay `Class1.cs`, ni `using` sin usar, ni comentarios de otro ejercicio | |
 
 Comparalo con la solución: [soluciones/01-Observer-Clima](../../../soluciones/01-Observer-Clima). **No copies:** anotá las diferencias y volvé a hacerlo en 2 días.

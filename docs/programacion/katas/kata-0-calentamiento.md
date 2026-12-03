@@ -17,7 +17,7 @@
 | 9 | Template Method | `Bebida.Preparar()` = hervir agua → `AgregarIngrediente()` → servir; `Te`, `Mate` | método plantilla no virtual + pasos abstractos |
 | 10 | Repository | `IProductoRepositorio` + `ProductoRepositorioMemoria` | interfaz + implementación con una lista; `BuscarPorCodigo` con LINQ |
 
-**Test rápido:** para los patrones 4, 5 y 6, escribí además **un** `[TestMethod]` que demuestre que funcionan.
+**Prueba rápida:** para los patrones 4, 5 y 6, escribí en el `Main` un caso que muestre el resultado esperado (por ejemplo, el costo del café decorado).
 
 ### Respuesta esperada del 5 (para que verifiques)
 `new ConCrema(new ConLeche(new CafeSimple()))` con un café simple de $1000 → `Costo()` = 1000 + 200 + 350 = **1550**, y `Descripcion()` = `"Café, con leche, con crema"`.

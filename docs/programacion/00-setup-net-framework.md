@@ -9,10 +9,9 @@ En *Crear un proyecto*, escribí **"Framework"** en el buscador. **Todas** tiene
 
 | Para… | Plantilla en español | En inglés |
 |---|---|---|
-| BE, DAL, BLL, Servicios | **Biblioteca de clases (.NET Framework)** | Class Library (.NET Framework) |
+| Domain, DAL, BLL, Servicios | **Biblioteca de clases (.NET Framework)** | Class Library (.NET Framework) |
 | UI de consola | **Aplicación de consola (.NET Framework)** | Console App (.NET Framework) |
 | UI con formularios | **Aplicación de Windows Forms (.NET Framework)** | Windows Forms App (.NET Framework) |
-| Tests | **Proyecto de prueba unitaria (.NET Framework)** | Unit Test Project (.NET Framework) |
 
 ❌ **Trampas:** "Aplicación de consola", "Biblioteca de clases" y "Aplicación de Windows Forms" **sin** "(.NET Framework)" son .NET 8/9. Son las que usaste en los dos parciales.
 
@@ -31,23 +30,21 @@ En la pantalla siguiente: **Framework: .NET Framework 4.7.2 o 4.8**.
 ## 3. Armar la solución en capas (paso a paso)
 
 1. **Crear** → *Aplicación de consola (.NET Framework)* (o WinForms). Proyecto: `UI`. Solución: `Parcial2KingEdwin`. ✅ Desmarcá *"Colocar la solución y el proyecto en el mismo directorio"*.
-2. Clic derecho en la **Solución** → *Agregar → Nuevo proyecto* → *Biblioteca de clases (.NET Framework)*: `BE`. Repetí para `DAL` y `BLL` (y `Servicios` si hace falta).
+2. Clic derecho en la **Solución** → *Agregar → Nuevo proyecto* → *Biblioteca de clases (.NET Framework)*: `Domain`. Repetí para `DAL` y `BLL` (y `Servicios` si hace falta).
 3. Borrá los `Class1.cs` (un `Class1` vacío es justamente "BLL incompleta").
 4. **Referencias** (clic derecho en el proyecto → *Agregar → Referencia… → Proyectos*):
 
    | Proyecto | Tildar |
    |---|---|
-   | DAL | BE (y Servicios) |
-   | BLL | BE, DAL (y Servicios) |
-   | UI | BE, BLL (y Servicios). **NO DAL** |
-   | Tests | BE, DAL, BLL (y Servicios) |
+   | DAL | Domain (y Servicios) |
+   | BLL | Domain, DAL (y Servicios) |
+   | UI | Domain, BLL (y Servicios). **NO DAL** |
 
 5. Clic derecho en `UI` → **Establecer como proyecto de inicio**.
-6. Agregá el proyecto de tests: *Proyecto de prueba unitaria (.NET Framework)* → `Tests`.
-7. **Ctrl+Shift+B** (compilar). Tiene que dar *"Compilación: 6 correctos"*.
-8. *Prueba → Explorador de pruebas → Ejecutar todas* (Ctrl+R, A).
+6. **Ctrl+Shift+B** (compilar). Tiene que dar *"Compilación: 4 correctos"* (5 si agregaste Servicios).
+7. **F5**: arranca la UI. La demo con los casos de prueba se arma en `Program.cs` o en los formularios ([cómo](02-casos-de-prueba-demo.md)).
 
-Si una clase de otro proyecto no se reconoce: (a) falta la referencia, (b) falta el `using BE;` o (c) la clase no es `public` (por defecto las clases son `internal` y **no se ven desde otro proyecto**: en tu 2do parcial todo era `internal`).
+Si una clase de otro proyecto no se reconoce: (a) falta la referencia, (b) falta el `using Domain;` o (c) la clase no es `public` (por defecto las clases son `internal` y **no se ven desde otro proyecto**: en tu 2do parcial todo era `internal`).
 
 ## 4. C# 7.3: lo que NO podés escribir en .NET Framework
 
@@ -57,7 +54,7 @@ Si una clase de otro proyecto no se reconoce: (a) falta la referencia, (b) falta
 |---|---|---|
 | `class Log(string mensaje)` (primary constructor) | constructor clásico `public Log(string mensaje) { Mensaje = mensaje; }` | C# 12 |
 | `record Log(...)` | `class` con propiedades | C# 9 |
-| `namespace BE;` (file-scoped) | `namespace BE { ... }` | C# 10 |
+| `namespace Domain;` (file-scoped) | `namespace Domain { ... }` | C# 10 |
 | sin `using` (global/implicit usings) | `using System; using System.Collections.Generic; using System.Linq;` arriba de cada archivo | C# 10 |
 | `List<Log> logs = new();` | `List<Log> logs = new List<Log>();` | C# 9 |
 | `string? nombre` (nullable de referencia) | `string nombre` | C# 8 |
@@ -80,7 +77,6 @@ Si una clase de otro proyecto no se reconoce: (a) falta la referencia, (b) falta
 | `ctor` + Tab Tab | constructor |
 | `prop` + Tab Tab | propiedad automática |
 | `cw` + Tab Tab | `Console.WriteLine();` |
-| `testm` + Tab Tab | método de test (en proyectos MSTest) |
 | Ctrl + . | arreglos rápidos: **implementar la interfaz**, agregar el `using`, generar un método |
 | F12 / Ctrl + F12 | ir a la definición / a la implementación |
 | Ctrl + K, Ctrl + D | formatear el documento |

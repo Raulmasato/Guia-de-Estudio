@@ -59,7 +59,7 @@ public sealed class Sesion
     public Usuario UsuarioActual { get; private set; }
 }
 ```
-**Error típico:** dejar el constructor `public` (entonces no es Singleton). **Contra:** es estado global, así que en los tests hay que limpiarlo (`[TestCleanup]`).
+**Error típico:** dejar el constructor `public` (entonces no es Singleton). **Contra:** es estado global (cualquier parte del programa lo modifica) y aumenta el acoplamiento.
 
 ### 3.2 Factory: Simple Factory / Factory Method / Abstract Factory (creacionales)
 
@@ -291,7 +291,7 @@ classDiagram
     IObservador <|.. Usuario
     Ciudad o-- "0..*" IObservador
 ```
-Código completo: [soluciones/01-Observer-Clima/BE](../../soluciones/01-Observer-Clima/BE).
+Código completo: [soluciones/01-Observer-Clima/Domain](../../soluciones/01-Observer-Clima/Domain).
 **Error típico (tu 1er parcial):** no tener la interfaz Sujeto, que el sujeto no tenga estado y que el observador escriba en consola.
 
 ### 3.7 Strategy (comportamiento)

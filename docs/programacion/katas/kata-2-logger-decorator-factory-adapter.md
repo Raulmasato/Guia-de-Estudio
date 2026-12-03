@@ -60,14 +60,15 @@ Fijate que `ILogger` es **a la vez** el Target del Adapter y el Componente del D
 
 ## Hitos
 
-- [ ] **H1**: solución BE / DAL / BLL / UI / Tests en .NET Framework.
-- [ ] **H2**: BE: `Log` (¡constructor clásico, sin primary constructor!), `Severidad`, `TipoLogger`.
+- [ ] **H1**: solución Domain / DAL / BLL / UI en .NET Framework.
+- [ ] **H2**: Domain: `Log` (¡constructor clásico, sin primary constructor!), `Severidad`, `TipoLogger`.
 - [ ] **H3**: DAL: `ILogger`, `LoggerMemoria`, las 2 librerías externas en una carpeta `Externos`, y los 2 adapters.
-- [ ] **H4**: test de ida y vuelta de cada adapter (guardar → leer → mismos datos).
+- [ ] **H4**: probá cada adapter desde `Program`: guardar 3 logs → leerlos → tienen que volver los mismos datos.
 - [ ] **H5**: BLL: `LoggerDecorator` **abstract**, `FiltroSeveridadDecorator` y `ConsolaDecorator`.
-- [ ] **H6**: test con dos decoradores **apilados**.
-- [ ] **H7**: `LoggerFactory.Crear(tipo, ruta, severidadMinima, mostrarEnConsola)` + tests con `IsInstanceOfType`.
+- [ ] **H6**: probá dos decoradores **apilados** (filtro + consola): lo de severidad baja no se muestra ni se guarda.
+- [ ] **H7**: `LoggerFactory.Crear(tipo, ruta, severidadMinima, mostrarEnConsola)`.
 - [ ] **H8**: `LogBLL` con validaciones; la UI solo conoce `LogBLL` y los enums.
+- [ ] **H9**: `Program` armado como **casos de prueba** numerados ([cómo](../02-casos-de-prueba-demo.md)): un caso por destino, uno con decoradores apilados y uno por validación.
 
 ## Pistas
 
@@ -81,9 +82,9 @@ Fijate que `ILogger` es **a la vez** el Target del Adapter y el Componente del D
 Primero el destino; si hay consola, `logger = new ConsolaDecorator(logger)`; si hay filtro, `logger = new FiltroSeveridadDecorator(logger, minima)`. El filtro queda **afuera**, así lo descartado ni siquiera se muestra.
 </details>
 
-<details><summary>Pista 3: ¿cómo testeo el decorador de consola?</summary>
+<details><summary>Pista 3: en la demo, ¿cómo se ve que el decorador de consola funciona?</summary>
 
-Dale un segundo constructor que reciba un `TextWriter`. En el test pasale un `new StringWriter()` y después verificá `salida.ToString()`.
+El decorador imprime cada log **en el momento de guardarlo**. En la demo, primero guardá y después listá con `ObtenerTodos()`: los logs aparecen dos veces, una cuando los muestra el decorador y otra cuando los listás vos. Si lo combinás con el filtro, el de severidad baja no aparece en ninguna de las dos.
 </details>
 
 <details><summary>Pista 4: la base de datos "se vacía" cada vez que pido un logger</summary>
@@ -96,13 +97,13 @@ Si la factory hace `new MotorSqlSimulado()` cada vez, cada logger tiene su propi
 | Criterio | ✅/❌ |
 |---|---|
 | Compila en .NET Framework (sin primary constructors, sin `new()`, con todos los `using`) | |
-| 4 proyectos + Tests; la UI no referencia DAL | |
+| 4 proyectos (Domain, DAL, BLL, UI); la UI no referencia DAL | |
 | Archivo y SQL **no** heredan de `LoggerDecorator` | |
 | `LoggerDecorator` es `abstract`, recibe un `ILogger` y delega | |
 | Cada decorador concreto llama a `base.Store(log)` (salvo cuando el filtro descarta) | |
 | Los adapters **contienen** al adaptee y traducen en los dos sentidos | |
 | Solo la factory hace `new` de los destinos y de los decoradores | |
-| Tests de los 3 patrones + la BLL, todos en verde | |
+| La demo tiene casos de los 3 patrones y de cada regla de la BLL, y cada uno da lo esperado | |
 
 Comparalo con [soluciones/02-Logger-Decorator-Factory-Adapter](../../../soluciones/02-Logger-Decorator-Factory-Adapter).
 

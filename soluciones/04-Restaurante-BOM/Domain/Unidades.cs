@@ -1,6 +1,6 @@
 using System;
 
-namespace Dominio
+namespace Domain
 {
     public enum UnidadMedida
     {

@@ -6,7 +6,7 @@
 
 1. Leé el enunciado entero **dos veces**.
 2. En papel, hacé **3 listas**:
-   - **Entidades (BE)**: sustantivos con datos.
+   - **Entidades (Domain)**: sustantivos con datos.
    - **Casos de uso (BLL)**: verbos ("loguearse", "registrar", "notificar", "calcular").
    - **Patrones**: los que pide explícitamente + los que detectás ([tabla detector](../teoria/03-patrones-de-diseno.md#4-qué-patrón-uso-detector-de-enunciados)).
 3. Para **cada** patrón, escribí sus **participantes** y qué clase tuya cumple cada rol:
@@ -23,22 +23,21 @@
 | # | Paso | Qué hacer | Compilar |
 |---|---|---|---|
 | 1 | **Solución** | Proyectos .NET Framework + referencias ([setup](00-setup-net-framework.md)) | ✅ |
-| 2 | **BE** | Entidades con constructor y `{ get; private set; }`. Enums. `ReglaDeNegocioException`. Interfaces del patrón que sean del dominio (`IObservador`, `Componente`) | ✅ |
+| 2 | **Domain** | Entidades con constructor y `{ get; private set; }`. Enums. `ReglaDeNegocioException`. Interfaces del patrón que sean del dominio (`IObservador`, `Componente`) | ✅ |
 | 3 | **DAL** | `interface IRepositorio` + `RepositorioMemoria` (lista). Si hay "base en memoria" compartida: Singleton con datos de prueba | ✅ |
-| 4 | **BLL** | Una clase `XxxBLL` por caso de uso, con **validaciones** que lanzan excepción. Dos constructores: uno por defecto (para la UI) y uno que recibe la interfaz (para los tests). Factories y decoradores | ✅ |
-| 5 | **Tests** | Por cada caso de uso: 1 camino feliz + 1 o 2 errores. Por cada patrón: un test que demuestre que funciona | ✅ ▶️ correr |
-| 6 | **UI** | Solo llama a la BLL. `try { ... } catch (ReglaDeNegocioException ex) { mostrar ex.Message }` | ✅ ▶️ probar |
-| 7 | **Documentación** | Comentarios `///` en las clases clave indicando el **rol en el patrón**, y un README corto | ✅ |
+| 4 | **BLL** | Una clase `XxxBLL` por caso de uso, con **validaciones** que lanzan excepción. Dos constructores: uno por defecto (para la UI) y uno que recibe la interfaz del repositorio (para poder cambiarlo, por ejemplo por uno SQL). Factories y decoradores | ✅ |
+| 5 | **UI + demo** | Solo llama a la BLL. `try { ... } catch (ReglaDeNegocioException ex) { mostrar ex.Message }`. Armá la demo como **casos de prueba** numerados: por cada caso de uso, 1 camino feliz + 1 o 2 errores, y por cada patrón un caso que lo muestre funcionando ([cómo](02-casos-de-prueba-demo.md)) | ✅ ▶️ ejecutar |
+| 6 | **Documentación** | Comentarios `///` en las clases clave indicando el **rol en el patrón**, y un README corto | ✅ |
 
 > **Compilá después de cada paso** (Ctrl+Shift+B). Diez errores juntos al final te hacen perder el parcial; uno por vez se arregla en un minuto.
 
 ## 2. Plantillas mínimas por capa (C# 7.3)
 
-**BE: entidad**
+**Domain: entidad**
 ```csharp
 using System;
 
-namespace BE
+namespace Domain
 {
     public class Cliente
     {
@@ -63,7 +62,7 @@ namespace BE
 ```csharp
 using System.Collections.Generic;
 using System.Linq;
-using BE;
+using Domain;
 
 namespace DAL
 {
@@ -87,7 +86,7 @@ namespace DAL
 **BLL: reglas de negocio**
 ```csharp
 using System.Collections.Generic;
-using BE;
+using Domain;
 using DAL;
 
 namespace BLL
@@ -97,7 +96,7 @@ namespace BLL
         private readonly IClienteRepositorio _repo;
 
         public ClienteBLL() : this(new ClienteRepositorioMemoria()) { }     // UI
-        public ClienteBLL(IClienteRepositorio repo) { _repo = repo; }       // tests
+        public ClienteBLL(IClienteRepositorio repo) { _repo = repo; }       // otro repositorio (ej. SQL)
 
         public Cliente Registrar(string nombre, string dni)
         {
@@ -120,7 +119,7 @@ namespace BLL
 **UI: consola**
 ```csharp
 using System;
-using BE;
+using Domain;
 using BLL;
 
 namespace UI
@@ -149,7 +148,7 @@ namespace UI
 
 | Ítem (20 c/u) | Qué mira el profesor | Cómo asegurarlo |
 |---|---|---|
-| **Patrones** | Que estén **todos los participantes**, que el patrón se **use** de verdad y que no esté forzado | Tabla de participantes en papel; un test por patrón; comentario `// PATRÓN X: rol Y` |
+| **Patrones** | Que estén **todos los participantes**, que el patrón se **use** de verdad y que no esté forzado | Tabla de participantes en papel; un caso de la demo por patrón; comentario `// PATRÓN X: rol Y` |
 | **Interfaz de usuario** | Que funcione, que muestre los errores y que **evidencie lo pedido** ("dos usuarios distintos", "menú según el perfil") | Hacer la demo que pide el enunciado; mensajes claros; nada de lógica en los forms |
 | **Capas** | Un proyecto por capa, referencias correctas, BLL con reglas | La tabla de referencias; UI sin `using DAL;` |
 | **Persistencia** | Repositorio detrás de una interfaz (memoria o BD); los datos sobreviven entre pantallas | Interfaz `IRepositorio`; Singleton de datos en memoria; script SQL si te lo piden |
@@ -158,7 +157,7 @@ namespace UI
 ## 4. Si te quedan 5 minutos
 
 1. Compilá en limpio: *Compilar → Recompilar solución*.
-2. Corré **todos** los tests.
-3. Ejecutá la UI y hacé el recorrido del enunciado.
+2. Ejecutá la UI y recorré **todos** los casos de la demo, como se los vas a mostrar al profesor.
+3. Revisá que cada caso dé lo que dice "Esperado".
 4. Borrá los `Console.WriteLine` de debug, el código comentado y los `using` grises.
 5. Verificá que **todos** los `.csproj` sean .NET Framework.

@@ -57,7 +57,7 @@ namespace BLL
 |---|---|---|
 | No había interfaz **Sujeto** (`ISujeto`) | El Observer tiene 4 participantes: Sujeto, SujetoConcreto, Observador, ObservadorConcreto. Tenías 3. | `interface ISujeto { Suscribir; Desuscribir; Notificar; }` y `Ciudad : ISujeto` |
 | El sujeto **no guardaba estado** | `ActualizarCondicion` creaba el objeto y lo notificaba, pero la ciudad nunca "tenía" un clima. El patrón es *"cuando el estado del sujeto cambia, se notifica"*. | `CondicionActual` en `Ciudad`; `CambiarCondicion()` asigna el estado y después llama a `Notificar()` |
-| `Usuario.Actualizar` hacía `Console.WriteLine` | Una entidad no puede saber de la pantalla (eso es UI) y además así **no se puede testear** | El usuario guarda las notificaciones en una lista; la UI las muestra |
+| `Usuario.Actualizar` hacía `Console.WriteLine` | Una entidad no puede saber de la pantalla (eso es UI) y además así **la UI no puede decidir cómo mostrarlo** | El usuario guarda las notificaciones en una lista; la UI las muestra |
 | Se podía suscribir dos veces al mismo | Recibe la notificación duplicada | `if (!_observadores.Contains(o))` y una regla en la BLL |
 | Restos de otro ejemplo: `// Crear revistas`, `"Nueva noticia publicada"` | Muestra que el código se copió de otro problema (diario/revistas) sin adaptarlo | Escribirlo desde cero entendiendo el problema |
 
@@ -71,7 +71,7 @@ Funciona, pero es frágil y se nota que no se diseñó. **Corrección:** una int
 
 ### Error 4: sin casos de prueba
 
-El encabezado lo pide: *"Generar casos de prueba con las herramientas que usted desee para cada punto."* No había **ninguno**. **Corrección:** un proyecto MSTest con 11 tests. Ver [programacion/02-pruebas-unitarias.md](programacion/02-pruebas-unitarias.md).
+El encabezado lo pide: *"Generar casos de prueba con las herramientas que usted desee para cada punto."* No había **ninguno**: el `Program` solo creaba objetos y escribía en consola. **Corrección:** armar el `Program` como **casos de prueba numerados**, donde cada caso dice qué se espera y muestra qué pasó, incluidos los errores de negocio. Es la herramienta que vas a usar al mostrar el programa funcionando delante de los profesores. Ver [programacion/02-casos-de-prueba-demo.md](programacion/02-casos-de-prueba-demo.md) y la demo de 9 casos en [01-Observer-Clima/UI/Program.cs](../soluciones/01-Observer-Clima/UI/Program.cs).
 
 ---
 
@@ -87,9 +87,9 @@ Todo estaba en **un solo proyecto** (`ConsoleApp1`): entidad `Log`, interfaz, de
 **Corrección** ([soluciones/02-Logger-Decorator-Factory-Adapter](../soluciones/02-Logger-Decorator-Factory-Adapter)):
 
 ```
-UI  ──► BLL ──► DAL ──► BE
- └──────────────────────► BE
-BE  : Log, Severidad, TipoLogger
+UI  ──► BLL ──► DAL ──► Domain
+ └──────────────────────► Domain
+Domain : Log, Severidad, TipoLogger
 DAL : ILogger, LoggerMemoria, adaptadores (archivo, SQL) y las "librerías externas"
 BLL : decoradores, LoggerFactory, LogBLL (validaciones)
 UI  : Program (solo conoce LogBLL y los enums)
@@ -147,7 +147,7 @@ Lo mismo para SQL: `SqlLoggerAdapter` traduce `Log` ↔ fila (`Dictionary<string
 | `message`, `Severity1` | Convención de C#: propiedades en PascalCase y en un solo idioma: `Mensaje`, `Severidad` |
 | `AgregarLog`: el `foreach` agrega **otra vez el primer log** y hace `return` | Bug: a partir del segundo log, nunca se guarda el nuevo, se duplica el primero |
 | `using System.Net.Mail; using System.Reflection; using System.Xml.Schema;` sin usar | Ruido: muestra código pegado sin entender |
-| `LogsRepository` todo `static` | No se puede reemplazar ni testear. Mejor una instancia que implemente una interfaz |
+| `LogsRepository` todo `static` | No se puede reemplazar por otra implementación. Mejor una instancia que implemente una interfaz |
 
 ---
 
@@ -160,11 +160,11 @@ Las dos carpetas de los parciales tienen subidos `bin/`, `obj/` y `.vs/` (compil
 ## Checklist anti-errores (pegalo al lado del monitor)
 
 - [ ] Plantillas **"(.NET Framework)"** en todos los proyectos. Verificado en Propiedades.
-- [ ] **Un proyecto por capa** (BE, DAL, BLL, UI y, si hace falta, Servicios) + **proyecto de tests**.
-- [ ] Referencias: UI→BLL,BE · BLL→DAL,BE · DAL→BE · BE→nada. **UI nunca → DAL.**
+- [ ] **Un proyecto por capa** (Domain, DAL, BLL, UI y, si hace falta, Servicios).
+- [ ] Referencias: UI→BLL,Domain · BLL→DAL,Domain · DAL→Domain · Domain→nada. **UI nunca → DAL.**
 - [ ] La BLL tiene **reglas** (validaciones que lanzan excepción), no solo "pasamanos".
 - [ ] Cada patrón tiene **todos sus participantes** (sé nombrarlos de memoria).
 - [ ] Ninguna entidad hace `Console.WriteLine` ni `MessageBox`.
-- [ ] Hay **tests** para cada punto del enunciado (camino feliz + al menos un error).
-- [ ] **Compilé** (Ctrl+Shift+B) y **corrí los tests** antes de entregar.
+- [ ] La demo tiene **casos de prueba** para cada punto del enunciado (camino feliz + al menos un error), y cada caso dice qué se espera.
+- [ ] **Compilé** (Ctrl+Shift+B) y **ensayé la demo completa** antes de mostrarla.
 - [ ] Nada de: `record`, primary constructors, `namespace X;`, `new()`, `string?`, `global using`, switch con `=>`.

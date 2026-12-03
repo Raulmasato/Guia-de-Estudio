@@ -29,13 +29,13 @@ flowchart TB
     UI["UI (Presentación)<br/>Forms / Consola<br/>muestra y captura datos"]
     BLL["BLL (Lógica de negocio)<br/>reglas, validaciones, casos de uso, patrones"]
     DAL["DAL (Acceso a datos)<br/>repositorios: memoria, SQL, archivo"]
-    BE["BE (Entidades de negocio)<br/>clases del dominio: Usuario, Log, Plato"]
+    DOM["Domain (Entidades de negocio)<br/>clases del dominio: Usuario, Log, Plato"]
     SRV["Servicios (transversal)<br/>encriptación, logs, sesión, traducciones"]
     UI --> BLL
     BLL --> DAL
-    UI --> BE
-    BLL --> BE
-    DAL --> BE
+    UI --> DOM
+    BLL --> DOM
+    DAL --> DOM
     UI -.-> SRV
     BLL -.-> SRV
     DAL -.-> SRV
@@ -46,8 +46,10 @@ flowchart TB
 | **UI** | Interactuar con el usuario | Forms, controles, `MessageBox`, `Console.WriteLine`, `try/catch` que muestra errores | Reglas de negocio, SQL, `new Repositorio()` |
 | **BLL** | Reglas del negocio | Validaciones, cálculos, coordinar entidades, aplicar patrones, lanzar excepciones de negocio | Controles visuales, SQL |
 | **DAL** | Persistir y recuperar | Interfaces de repositorio, implementaciones (memoria, SQL con ADO.NET, archivo) | Validaciones de negocio, UI |
-| **BE** | Representar el dominio | Clases con propiedades y comportamiento propio (`Plato.PrecioCostoTotal()`) | Acceso a datos, consola |
+| **Domain** | Representar el dominio | Clases con propiedades y comportamiento propio (`Plato.PrecioCostoTotal()`) | Acceso a datos, consola |
 | **Servicios** | Funciones transversales | Encriptador, logger genérico, manejo de idioma | Lógica de un dominio en particular |
+
+> **Nombres:** la capa de entidades también se llama **BE** (*Business Entities*), Entidades o Model según la cátedra o el libro. En esta guía se usa **Domain**.
 
 ### Reglas de oro
 

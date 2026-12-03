@@ -198,7 +198,7 @@ classDiagram
 
 ## El código que demuestra que el diagrama funciona
 
-[soluciones/04-Restaurante-BOM](../../soluciones/04-Restaurante-BOM): 9 tests, entre ellos `PrecioCostoTotal_Milanesa_SumaConConversion` (= $2.030), `PrecioVentaSugerido_EsCostoPor1Coma7` (= $3.451) y `RegistrarVenta_UnaMilanesa_LomoQuedaEn9Coma85`.
+[soluciones/04-Restaurante-BOM](../../soluciones/04-Restaurante-BOM): una demo de consola con 9 casos de prueba, entre ellos el costo de la milanesa (= $2.030), el precio sugerido (= $3.451) y la venta que deja el lomo en 9,85 kg.
 
 </details>
 
