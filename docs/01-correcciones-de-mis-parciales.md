@@ -53,13 +53,23 @@ namespace BLL
 
 ### Error 2: "Implementación del patrón incompleta"
 
-| Lo que faltaba o estaba mal | Por qué está mal | Corrección |
-|---|---|---|
-| No había interfaz **Sujeto** (`ISujeto`) | El Observer tiene 4 participantes: Sujeto, SujetoConcreto, Observador, ObservadorConcreto. Tenías 3. | `interface ISujeto { Suscribir; Desuscribir; Notificar; }` y `Ciudad : ISujeto` |
-| El sujeto **no guardaba estado** | `ActualizarCondicion` creaba el objeto y lo notificaba, pero la ciudad nunca "tenía" un clima. El patrón es *"cuando el estado del sujeto cambia, se notifica"*. | `CondicionActual` en `Ciudad`; `CambiarCondicion()` asigna el estado y después llama a `Notificar()` |
-| `Usuario.Actualizar` hacía `Console.WriteLine` | Una entidad no puede saber de la pantalla (eso es UI) y además así **la UI no puede decidir cómo mostrarlo** | El usuario guarda las notificaciones en una lista; la UI las muestra |
-| Se podía suscribir dos veces al mismo | Recibe la notificación duplicada | `if (!_observadores.Contains(o))` y una regla en la BLL |
-| Restos de otro ejemplo: `// Crear revistas`, `"Nueva noticia publicada"` | Muestra que el código se copió de otro problema (diario/revistas) sin adaptarlo | Escribirlo desde cero entendiendo el problema |
+**Cómo lo resolvió el profesor** (resolución de este mismo ejercicio, vista en clase). Es bastante simple:
+- `IObserver` con `Actualizar(Ciudad ciudad, Clima clima)`, y `Usuario : IObserver`, que hace el `Console.WriteLine` con la notificación.
+- El **sujeto** es la **BLL**: un `ClimaService` estático con `ActualizarClima(ciudad, clima)`, que llama a `Notificar(...)` y recorre los suscriptos de esa ciudad.
+- Un `SuscripcionService` estático con `Suscribir`, `Desuscribir` y `VerSuscripciones`.
+- Las **suscripciones se guardan en la DAL**: un `MemoyRepository` estático con un `Dictionary<Ciudad, List<Usuario>>`, con control de duplicados al suscribir y al agregar ciudades.
+- No usa una interfaz `ISujeto`, y escribir en consola desde `Usuario.Actualizar` es aceptado.
+
+Comparado con eso, a tu parcial le faltaba **la parte del patrón que pasa por las capas**:
+
+| Lo que faltaba | Cómo está en la resolución del profesor |
+|---|---|
+| Un **servicio en la BLL** que haga de sujeto (actualizar el clima y notificar) | `ClimaService.ActualizarClima()` → `Notificar()` |
+| Que las **suscripciones** pasen por la BLL y se **guarden en la DAL** | `SuscripcionService` → `MemoyRepository` (diccionario ciudad → usuarios) |
+| No permitir **suscribir dos veces** al mismo usuario | Control de duplicados en `MemoyRepository.Suscribir` |
+| Restos de otro ejemplo: `// Crear revistas`, `"Nueva noticia publicada"` | Mostraba que el código venía del ejemplo de revistas sin adaptarlo al clima |
+
+> **Sobre la solución de referencia de esta guía** ([01-Observer-Clima](../soluciones/01-Observer-Clima)): agrega cosas que **no son obligatorias** para la cátedra, como la interfaz `ISujeto`, el estado guardado en la ciudad, las notificaciones en una lista en vez de consola y las validaciones con excepción propia. Están bien y no restan, pero con el nivel del profesor alcanza. **Lo que sí no puede faltar:** la interfaz del observador, el sujeto que recorre a sus suscriptos y llama a `Actualizar`, y que todo pase por BLL → DAL.
 
 ### Error 3: el repositorio genérico usaba reflection
 
@@ -67,7 +77,7 @@ namespace BLL
 var prop = typeof(T).GetProperty("Nombre");   // si T no tiene "Nombre", falla en ejecución
 ```
 
-Funciona, pero es frágil y se nota que no se diseñó. **Corrección:** una interfaz `IEntidadConNombre { string Nombre { get; } }` y `where T : IEntidadConNombre`. Así el compilador garantiza que existe `Nombre`.
+Funciona, pero es frágil y más complicado de lo necesario. El profesor usa un repositorio **estático y simple**, con una lista por cada cosa que guarda y un `foreach` para buscar. No hace falta un repositorio genérico.
 
 ### Error 4: sin casos de prueba
 
@@ -164,7 +174,6 @@ Las dos carpetas de los parciales tienen subidos `bin/`, `obj/` y `.vs/` (compil
 - [ ] Referencias: UI→BLL,Domain · BLL→DAL,Domain · DAL→Domain · Domain→nada. **UI nunca → DAL.**
 - [ ] La BLL tiene **reglas** (validaciones que lanzan excepción), no solo "pasamanos".
 - [ ] Cada patrón tiene **todos sus participantes** (sé nombrarlos de memoria).
-- [ ] Ninguna entidad hace `Console.WriteLine` ni `MessageBox`.
 - [ ] La demo tiene **casos de prueba** para cada punto del enunciado (camino feliz + al menos un error), y cada caso dice qué se espera.
 - [ ] **Compilé** (Ctrl+Shift+B) y **ensayé la demo completa** antes de mostrarla.
 - [ ] Nada de: `record`, primary constructors, `namespace X;`, `new()`, `string?`, `global using`, switch con `=>`.

@@ -1,14 +1,18 @@
-using System;
-using System.Windows.Forms;
-using Domain;
 using BLL;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace UI
 {
     public partial class FormLogin : Form
     {
-        private readonly LoginBLL _loginBLL = new LoginBLL();
-
         public FormLogin()
         {
             InitializeComponent();
@@ -18,14 +22,21 @@ namespace UI
         {
             try
             {
-                _loginBLL.Login(txtUsuario.Text, txtPassword.Text);
-                DialogResult = DialogResult.OK;   // cierra el form y avisa a Program que entró
-            }
-            catch (ReglaDeNegocioException ex)
-            {
-                lblError.Text = ex.Message;
+                LoginService.Login(txtUsuario.Text, txtPassword.Text);
+
+                // Oculto el login, abro la pantalla principal y espero a que se cierre (logout)
+                this.Hide();
+                FormPrincipal principal = new FormPrincipal();
+                principal.ShowDialog();
+
+                // Volvió del logout: muestro el login otra vez para que entre otro usuario
+                txtUsuario.Clear();
                 txtPassword.Clear();
-                txtPassword.Focus();
+                this.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
             }
         }
     }

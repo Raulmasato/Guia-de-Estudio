@@ -2,6 +2,25 @@
 
 > La grilla de la práctica (foto del parcial): **20 patrones · 20 interfaz de usuario · 20 aplicación en capas · 20 persistencia · 20 claridad, legibilidad y documentación.** Esta receta cubre los cinco.
 
+## El nivel que piden: el estilo de los ejemplos de clase
+
+Los ejemplos del profesor (préstamos con Chain of Responsibility, clima con Observer, casas con Template Method, personaje con Memento) son **programas chicos y directos**. No hace falta más que esto:
+
+| Capa | Cómo la hace el profesor |
+|---|---|
+| **Domain** (o `DomainModel`) | Clases con propiedades `public … { get; set; }`, enums y las interfaces o clases abstractas del patrón (`IObserver`, `Handler`). Un constructor solo cuando hace falta inicializar algo (`Estado = Solicitado`) |
+| **BLL** | Clases **`static`** con nombre `XxxService` (`ClimaService`, `PrestamoService`, `SuscripcionService`). Ahí van las reglas y se usa el patrón (el sujeto que notifica, la cadena de aprobación) |
+| **DAL** | Un repositorio **`static`** en memoria (`MemoyRepository`) con `List<>` o `Dictionary<>`, métodos `Agregar`, `Obtener`, `GetByX`, y control de duplicados con un `foreach` |
+| **UI** | El `Program.cs` (o el form) arma los datos de prueba y llama a los servicios, mostrando el resultado en pantalla |
+
+Detalles que se repiten en sus ejemplos:
+- Comentarios que marcan el **rol de cada clase en el patrón** (`//SUBJECT`, `// Crear el Originator`).
+- Mensajes por consola dentro de las clases del patrón (`Console.WriteLine($"Ejecutando la aprobación -> Lider")`) para que se **vea funcionar** en la demo.
+- Para errores, `throw new Exception("...")` alcanza.
+- Las capas pueden ser **proyectos** (préstamos: `DomainModel`, `BLL` y la UI) o **carpetas** dentro de un proyecto (clima: `Domain`, `Bll`, `Dal`). Cuando el enunciado dice *"mínimamente 4 capas (UI + BLL + DAL + DomainModel)"*, usá **proyectos**: es lo que te pidieron corregir en el 2do parcial.
+
+> Las plantillas de abajo usan interfaces para los repositorios y constructores que los reciben. Eso **está bien y suma**, pero no es obligatorio: con el estilo de la tabla de arriba aprobás. Elegí uno y sé consistente. Ejemplo del estilo de clase completo: el [tutorial del login](03-tutorial-login-composite.md).
+
 ## 0. Antes de tocar la PC (10 % del tiempo)
 
 1. Leé el enunciado entero **dos veces**.

@@ -73,19 +73,18 @@ Ejemplos completos: el `UI/Program.cs` de [01-Observer-Clima](../../soluciones/0
 
 ## 4. Demo en WinForms: el guion
 
-En WinForms los casos los ejecutás vos con el mouse, así que el guion es la tabla. Ponela como comentario al principio de `Program.cs` (o en un README) para que se vea que los casos están pensados:
+En WinForms los casos los ejecutás vos con el mouse, así que el guion es la tabla. Ponela como comentario al principio del formulario de login (o en un README) para que se vea que los casos están pensados:
 
 ```csharp
 // CASOS DE PRUEBA (se ejecutan en vivo):
-// 1. Ingresar sin datos              → "Debe ingresar usuario y contraseña."
-// 2. admin / clave incorrecta        → "Usuario o contraseña incorrectos."
-// 3. admin / admin123                → menú Administrador con Operaciones > Ventas (compuesta anidada)
-// 4. Administrador > ... > Alta venta → "Abriendo: Alta de venta"
-// 5. Sesión > Cerrar sesión          → vuelve el login
-// 6. vendedor / vende123             → menú Vendedor + Auditor, SIN Seguridad (otro usuario, otro menú)
+// 1. admin / clave incorrecta            → "Usuario o contraseña incorrectos"
+// 2. admin / 123                         → menú Administrador > Ventas, Compras, Gestión de usuarios (compuesta anidada)
+// 3. Administrador > Ventas > Alta venta → "Abriendo: Alta de venta"
+// 4. Sesión > Cerrar sesión              → vuelve el login
+// 5. vendedor / 123                      → menú Ventas + Reportes, SIN Compras ni Gestión de usuarios (otro usuario, otro menú)
 ```
 
-Ver el paso 10 del [tutorial del login](03-tutorial-login-composite.md#paso-10-probar-la-demo-con-los-2-usuarios).
+Ver el paso 7 del [tutorial del login](03-tutorial-login-composite.md#paso-7-probar-la-demo-con-los-2-usuarios).
 
 ## 5. Cómo presentarlo delante de los profesores (5 minutos)
 

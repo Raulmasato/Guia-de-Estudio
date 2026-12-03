@@ -8,7 +8,7 @@ Todas son **.NET Framework 4.8 con C# 7.3** y en capas (**Domain**, DAL, BLL, UI
 |---|---|---|
 | `01-Observer-Clima` | UI (consola), Domain, DAL, BLL | El 1er parcial corregido: Observer completo, BLL con reglas, Singleton de datos en memoria. Demo de 9 casos |
 | `02-Logger-Decorator-Factory-Adapter` | UI (consola), Domain, DAL, BLL | El 2do parcial corregido: los destinos son adapters, los decoradores se apilan y la factory arma todo. Demo de 6 casos |
-| `03-Login-Permisos-Composite` | UI (**WinForms**), Domain, Servicios, DAL, BLL | El ejercicio de la foto: menú generado recursivamente según el perfil; usuarios `admin/admin123` (1 perfil) y `vendedor/vende123` (2 perfiles) |
+| `03-Login-Permisos-Composite` | UI (**WinForms**), Domain, DAL, BLL | El ejercicio de la foto, **con el estilo de los ejemplos de clase** (servicios y repositorio `static`): menú generado recursivamente según el perfil; usuarios `admin/123` (1 perfil) y `vendedor/123` (2 perfiles) |
 | `04-Restaurante-BOM` | UI (consola), Domain | El código del diagrama del Tema 1 (BOM, conversión de unidades, stock por sucursal, movimientos). Demo de 9 casos |
 
 ## Cómo abrirlas
@@ -21,10 +21,10 @@ Están en formato **SDK** con `<TargetFramework>net48</TargetFramework>` (que es
 | Patrón | Archivo |
 |---|---|
 | Observer | `01-Observer-Clima/Domain/Observer.cs`, `Ciudad.cs`, `Usuario.cs` |
-| Singleton | `01-Observer-Clima/DAL/Repositorios.cs` (`BaseDeDatosMemoria`), `03-.../BLL/Sesion.cs` |
-| Repository | `01-.../DAL/Repositorios.cs`, `03-.../DAL/Repositorios.cs`, `04-.../Domain/Operaciones.cs` |
+| Singleton | `01-Observer-Clima/DAL/Repositorios.cs` (`BaseDeDatosMemoria`) |
+| Repository | `01-.../DAL/Repositorios.cs`, `03-.../DAL/UsuarioRepository.cs`, `04-.../Domain/Operaciones.cs` |
 | Adapter | `02-.../DAL/Adaptadores.cs` (+ adaptees en `DAL/Externos/`) |
 | Decorator | `02-.../BLL/Decoradores.cs` |
 | Factory | `02-.../BLL/LoggerFactory.cs` |
-| Composite | `03-.../Domain/Permisos.cs` + `UI/FormPrincipal.cs` (recorrido recursivo para el menú) |
+| Composite | `03-.../Domain/Componente.cs`, `Patente.cs`, `Familia.cs` + `UI/FormPrincipal.cs` (recorrido recursivo para el menú) |
 | Polimorfismo con interfaz | `04-.../Domain/Productos.cs` (`IVendible`) |

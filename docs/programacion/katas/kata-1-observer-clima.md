@@ -17,7 +17,7 @@ Un servicio meteorológico publica el clima de distintas **ciudades**. Los **usu
 ## Hitos (marcá cada uno)
 
 - [ ] **H1 (5 min)**: solución con UI (Consola .NET Framework), Domain, DAL y BLL; referencias correctas; compila.
-- [ ] **H2**: en Domain: `ISujeto`, `IObservador`, `CondicionMeteorologica`, `Ciudad : ISujeto`, `Usuario : IObservador`, `ReglaDeNegocioException`.
+- [ ] **H2**: en Domain: `IObservador`, `Ciudad`, `Usuario : IObservador` y la clase con los datos del clima. (Una interfaz `ISujeto` es opcional: el profesor hace que el sujeto sea un servicio de la BLL.)
 - [ ] **H3**: en `Program`, un primer caso rápido sin BLL: una ciudad, dos usuarios suscriptos, `CambiarCondicion` → los dos reciben la notificación. Probá el patrón **antes** de hacer la BLL (después lo borrás).
 - [ ] **H4**: en DAL: `IRepositorio<T>` + implementación en memoria (sin reflection) + Singleton con los datos.
 - [ ] **H5**: `CiudadBLL` y `UsuarioBLL` con **todas** las validaciones del enunciado.
@@ -51,9 +51,9 @@ Si cada BLL hace `new RepositorioMemoria<Ciudad>()`, cada una tiene su propia li
 |---|---|
 | Todos los `.csproj` son .NET Framework | |
 | La UI **no** tiene `using DAL;` ni referencia a DAL | |
-| Existen `ISujeto` **y** `IObservador` | |
+| Existe `IObservador` y hay un sujeto (la ciudad o un servicio de la BLL) que recorre a sus suscriptos y les llama `Actualizar` | |
 | `Ciudad` tiene `CondicionActual` y `CambiarCondicion` llama a `Notificar` | |
-| Ninguna clase de Domain usa `Console` | |
+| Las suscripciones pasan por la BLL y se guardan en la DAL | |
 | Cada validación del enunciado lanza `ReglaDeNegocioException` desde la BLL | |
 | La demo tiene casos del patrón **y** de cada regla de la BLL, y cada uno da lo que dice "Esperado" | |
 | No hay `Class1.cs`, ni `using` sin usar, ni comentarios de otro ejercicio | |

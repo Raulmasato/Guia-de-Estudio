@@ -46,7 +46,7 @@ Guía para preparar **teoría, diagramas y programación** de la materia, armada
 |---|---|---|
 | [01-Observer-Clima](soluciones/01-Observer-Clima) | Observer, Singleton, Repository | Consola, 9 casos |
 | [02-Logger-Decorator-Factory-Adapter](soluciones/02-Logger-Decorator-Factory-Adapter) | Decorator, Factory, Adapter, Facade | Consola, 6 casos |
-| [03-Login-Permisos-Composite](soluciones/03-Login-Permisos-Composite) | Composite, Singleton, Repository | WinForms, 2 usuarios |
+| [03-Login-Permisos-Composite](soluciones/03-Login-Permisos-Composite) | Composite, Repository (estilo de clase) | WinForms, 2 usuarios |
 | [04-Restaurante-BOM](soluciones/04-Restaurante-BOM) | Dominio del Tema 1 (BOM, conversión, stock) | Consola, 9 casos |
 
 Detalles y cómo abrirlas: [soluciones/README.md](soluciones/README.md). **Mis parciales originales** quedan en `1er parcial/` y `2doParcialKingEdwin/`, sin tocar, como registro.
@@ -66,8 +66,8 @@ Ajustalo a la fecha del parcial. Cada sesión empieza con **2 patrones de la Kat
 | 5 | [Riesgos](docs/teoria/02-gestion-de-riesgos.md) + escribir la respuesta P2 a mano | **Kata 2**, 1.ª vuelta |
 | 6 | [Proceso de software](docs/teoria/01-proceso-de-software.md) | Terminar la Kata 2 y compararla con la solución |
 | 7 | [POO y UML](docs/teoria/05-poo-y-uml.md) | [Método de diagramas](docs/diagramas/01-metodo-diagrama-de-clases.md) + **restaurante** en papel (30 min) |
-| 8 | Repaso: banco de preguntas P3-P9 | **[Tutorial login + Composite](docs/programacion/03-tutorial-login-composite.md)**, pasos 0-6 |
-| 9 | [Bases de datos](docs/teoria/06-bases-de-datos.md) | Tutorial, pasos 7-11 (WinForms) → al día siguiente, Kata 3 sin el tutorial |
+| 8 | Repaso: banco de preguntas P3-P9 | **[Tutorial login + Composite](docs/programacion/03-tutorial-login-composite.md)**, pasos 0-4 |
+| 9 | [Bases de datos](docs/teoria/06-bases-de-datos.md) | Tutorial, pasos 5-8 (WinForms) → al día siguiente, Kata 3 sin el tutorial |
 | 10 | Banco P10-P18 | **Kata 1**, 2.ª vuelta (90 min) |
 | 11 | Repasar los ❌ del registro de errores | **Kata 2**, 2.ª vuelta (90 min) |
 | 12 | **Simulacro A**: teoría | Simulacro A: práctica |

@@ -15,6 +15,8 @@
 | 7 | Observer | `Producto` (sujeto) avisa a los `Cliente`s cuando vuelve a haber stock | 2 interfaces, la lista en el sujeto, estado + notificar al cambiar |
 | 8 | Strategy | `CalculadoraEnvio` con estrategias `Moto`, `Correo`, `RetiroEnLocal` | interfaz de estrategia; el contexto la recibe y se puede cambiar |
 | 9 | Template Method | `Bebida.Preparar()` = hervir agua → `AgregarIngrediente()` → servir; `Te`, `Mate` | método plantilla no virtual + pasos abstractos |
+| 11 | Memento | `Editor` con un `Texto`; el `Historial` (caretaker) permite `Deshacer()` el último cambio | memento con una copia del texto, `Stack<Memento>` en el caretaker |
+| 12 | Chain of Responsibility | Reintegros de gastos: el supervisor aprueba hasta $50.000, el gerente hasta $200.000 y el director el resto | handler abstracto con sucesor, la cadena se arma afuera, caso "sin sucesor" |
 | 10 | Repository | `IProductoRepositorio` + `ProductoRepositorioMemoria` | interfaz + implementación con una lista; `BuscarPorCodigo` con LINQ |
 
 **Prueba rápida:** para los patrones 4, 5 y 6, escribí en el `Main` un caso que muestre el resultado esperado (por ejemplo, el costo del café decorado).
