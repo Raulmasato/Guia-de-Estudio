@@ -6,7 +6,8 @@
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <!-- La UI conoce Domain (este ejercicio es solo el dominio). -->
+    <!-- La UI conoce Domain y BLL. NUNCA referencia DAL. -->
     <ProjectReference Include="..\Domain\Domain.csproj" />
+    <ProjectReference Include="..\BLL\BLL.csproj" />
   </ItemGroup>
 </Project>

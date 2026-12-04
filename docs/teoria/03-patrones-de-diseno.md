@@ -22,7 +22,7 @@ Principios que hay detrás: **programar contra interfaces, no contra implementac
 |---|---|---|
 | **Creacionales** | **Abstraen el proceso de creación (instanciación) de objetos.** El sistema queda independiente de *cómo* se crean, componen y representan sus objetos: se encapsula *qué* clase concreta se crea, *quién*, *cómo* y *cuándo*. | **Singleton**, **Factory Method**, **Abstract Factory**, Builder, Prototype |
 | **Estructurales** | **Se ocupan de cómo se componen clases y objetos para formar estructuras más grandes**, manteniéndolas flexibles y eficientes. Usan herencia y, sobre todo, **composición** para unir interfaces o implementaciones. | **Adapter**, **Decorator**, **Composite**, **Facade**, Bridge, Proxy, Flyweight |
-| **De comportamiento** | **Se ocupan de los algoritmos y de la asignación de responsabilidades entre objetos**: cómo se comunican e interactúan, y cómo se distribuye el control, logrando bajo acoplamiento. | **Observer**, **Strategy**, **Template Method**, Command, State, Iterator, Chain of Responsibility, Mediator, Memento, Visitor, Interpreter |
+| **De comportamiento** | **Se ocupan de los algoritmos y de la asignación de responsabilidades entre objetos**: cómo se comunican e interactúan, y cómo se distribuye el control, logrando bajo acoplamiento. | **Observer**, **Memento**, **Chain of Responsibility**, **Template Method**, **Strategy**, Command, State, Iterator, Mediator, Visitor, Interpreter |
 
 > **Respuesta modelo (aprox. 8 líneas):** Los patrones de diseño son soluciones probadas y reutilizables a problemas recurrentes de diseño orientado a objetos (GoF). Los **creacionales** abstraen el proceso de instanciación: desacoplan al sistema de las clases concretas que crea, encapsulando qué objeto se crea, cómo y cuándo (por ejemplo, Singleton garantiza una única instancia y Factory centraliza la creación según un parámetro). Los **estructurales** resuelven cómo componer clases y objetos para formar estructuras mayores y flexibles (Adapter compatibiliza interfaces incompatibles, Decorator agrega responsabilidades dinámicamente, Composite arma jerarquías parte-todo). Los de **comportamiento** se ocupan de los algoritmos, la comunicación entre objetos y la asignación de responsabilidades (Observer notifica cambios de estado a múltiples interesados, Strategy permite intercambiar algoritmos). En conjunto buscan bajo acoplamiento, alta cohesión y facilidad de mantenimiento.
 
@@ -60,6 +60,7 @@ public sealed class Sesion
 }
 ```
 **Error típico:** dejar el constructor `public` (entonces no es Singleton). **Contra:** es estado global (cualquier parte del programa lo modifica) y aumenta el acoplamiento.
+**En los ejemplos de clase** se usa una clase `static` (como `LoginService.UsuarioLogueado` o `MemoryRepository`), que también garantiza una sola copia. Si te preguntan la diferencia: una clase `static` no se puede instanciar ni pasar como parámetro y no implementa interfaces; el Singleton es un objeto común del que hay uno solo.
 
 ### 3.2 Factory: Simple Factory / Factory Method / Abstract Factory (creacionales)
 
@@ -85,7 +86,6 @@ classDiagram
     }
     ILogger <|.. LoggerMemoria
     ILogger <|.. ArchivoLoggerAdapter
-    ILogger <|.. SqlLoggerAdapter
     LoggerFactory ..> ILogger : crea
 ```
 
@@ -99,7 +99,7 @@ public static class LoggerFactory
         {
             case TipoLogger.Memoria: return new LoggerMemoria();
             case TipoLogger.Archivo: return new ArchivoLoggerAdapter(new ArchivoDeTexto("logs.txt"));
-            default: throw new ArgumentException("Tipo no soportado");
+            default: throw new Exception("Tipo no soportado");
         }
     }
 }
@@ -146,12 +146,12 @@ classDiagram
 ```csharp
 public class ArchivoLoggerAdapter : ILogger            // implementa el Target
 {
-    private readonly ArchivoDeTexto _archivo;          // contiene el Adaptee
-    public ArchivoLoggerAdapter(ArchivoDeTexto archivo) { _archivo = archivo; }
+    private ArchivoDeTexto archivo;                    // contiene el Adaptee
+    public ArchivoLoggerAdapter(ArchivoDeTexto archivo) { this.archivo = archivo; }
 
     public void Store(Log log)                         // traduce: Log → string
     {
-        _archivo.EscribirLinea(log.Fecha.ToString("o") + "|" + (int)log.Severidad + "|" + log.Mensaje);
+        archivo.EscribirLinea(log.Fecha + ";" + log.Severidad + ";" + log.Mensaje);
     }
     public List<Log> GetAll() { /* traduce: string[] → List<Log> */ }
 }
@@ -174,7 +174,7 @@ classDiagram
     }
     class LoggerDecorator {
         <<abstract>>
-        #ILogger componente
+        #ILogger logger
         +Store(Log)
         +GetAll()
     }
@@ -188,10 +188,10 @@ classDiagram
 ```csharp
 public abstract class LoggerDecorator : ILogger
 {
-    protected readonly ILogger Componente;
-    protected LoggerDecorator(ILogger componente) { Componente = componente; }
-    public virtual void Store(Log log) { Componente.Store(log); }       // delega
-    public virtual List<Log> GetAll() { return Componente.GetAll(); }
+    protected ILogger logger;
+    public LoggerDecorator(ILogger logger) { this.logger = logger; }
+    public virtual void Store(Log log) { logger.Store(log); }           // delega
+    public virtual List<Log> GetAll() { return logger.GetAll(); }
 }
 
 public class ConsolaDecorator : LoggerDecorator
@@ -199,13 +199,13 @@ public class ConsolaDecorator : LoggerDecorator
     public ConsolaDecorator(ILogger c) : base(c) { }
     public override void Store(Log log)
     {
-        Console.WriteLine(log);   // AGREGA comportamiento
+        Console.WriteLine("[CONSOLA] " + log.Mensaje);   // AGREGA comportamiento
         base.Store(log);          // y DELEGA
     }
 }
 
 // Uso: se apilan
-ILogger logger = new FiltroSeveridadDecorator(new ConsolaDecorator(new LoggerMemoria()), Severidad.Media);
+ILogger logger = new FiltroSeveridadDecorator(new ConsolaDecorator(new LoggerMemoria()));
 ```
 **Cómo darte cuenta de que lo hiciste bien:** (1) el decorador base es **abstracto**; (2) **recibe un Componente en el constructor**; (3) cada decorador concreto **llama a `base.Metodo()`** (o al componente); (4) podés apilar dos o más; (5) el objeto del fondo **no es un decorador**.
 **Error típico (tu 2do parcial):** hacer que Archivo y SQL sean decoradores, o que el decorador no delegue.
@@ -222,11 +222,9 @@ classDiagram
         <<abstract>>
         +Nombre
         +Agregar(Componente)
-        +Quitar(Componente)
-        +ObtenerPatentes() List~Patente~
+        +ObtenerHijos() List~Componente~
     }
     class Patente {
-        +Codigo
     }
     class Familia {
         -List~Componente~ hijos
@@ -239,62 +237,171 @@ classDiagram
 ```csharp
 public abstract class Componente
 {
-    public string Nombre { get; protected set; }
+    public string Nombre { get; set; }
     public abstract void Agregar(Componente c);
-    public abstract List<Patente> ObtenerPatentes();
+    public abstract List<Componente> ObtenerHijos();
 }
 public class Patente : Componente                       // hoja
 {
-    public override void Agregar(Componente c) { throw new InvalidOperationException(); }
-    public override List<Patente> ObtenerPatentes() { return new List<Patente> { this }; }
+    public override void Agregar(Componente c) { throw new Exception("Una patente no tiene hijos"); }
+    public override List<Componente> ObtenerHijos() { return new List<Componente>(); }
 }
 public class Familia : Componente                       // compuesto
 {
-    private readonly List<Componente> _hijos = new List<Componente>();
-    public override void Agregar(Componente c) { _hijos.Add(c); }
-    public override List<Patente> ObtenerPatentes()     // recursión
-    {
-        List<Patente> r = new List<Patente>();
-        foreach (Componente h in _hijos) r.AddRange(h.ObtenerPatentes());
-        return r;
-    }
+    private List<Componente> hijos = new List<Componente>();   // List<Componente>: patentes u otras familias
+    public override void Agregar(Componente c) { hijos.Add(c); }
+    public override List<Componente> ObtenerHijos() { return hijos; }
+}
+
+// El cliente recorre el árbol con RECURSIÓN (en el login: para armar el menú)
+private ToolStripMenuItem CrearItem(Componente c)
+{
+    ToolStripMenuItem item = new ToolStripMenuItem(c.Nombre);
+    if (c is Patente)
+        item.Click += (s, e) => MessageBox.Show("Abriendo: " + c.Nombre);
+    else
+        foreach (Componente hijo in c.ObtenerHijos())
+            item.DropDownItems.Add(CrearItem(hijo));
+    return item;
 }
 ```
 **Dos variantes:** *transparente* (`Agregar` está en Componente y la hoja lanza una excepción; es la de GoF) o *segura* (`Agregar` solo en Compuesto). Decí cuál usaste.
-**Detalle que suma puntos:** evitar **ciclos** (que una familia se contenga a sí misma) y **duplicados**.
+**Detalle que suma (opcional):** no permitir agregar dos veces el mismo hijo.
+Código completo: [soluciones/03-Login-Permisos-Composite](../../soluciones/03-Login-Permisos-Composite) y el [tutorial](../programacion/03-tutorial-login-composite.md).
 
 ### 3.6 Observer (comportamiento)
 
 **Intención:** definir una dependencia **uno a muchos**: cuando un objeto (**sujeto**) cambia de estado, **todos sus dependientes (observadores) son notificados** automáticamente.
-**Participantes:** **Sujeto** (interfaz: `Suscribir`, `Desuscribir`, `Notificar`) · **SujetoConcreto** (tiene **estado** y la lista de observadores) · **Observador** (interfaz: `Actualizar`) · **ObservadorConcreto**.
+**Participantes:** **Sujeto** (tiene la lista de observadores y los notifica: `Suscribir`, `Desuscribir`, `Notificar`) · **Observador** (interfaz: `Actualizar`) · **ObservadorConcreto** (implementa `Actualizar`). En la versión de GoF el sujeto también tiene una interfaz, pero no es obligatoria.
 **Modelos:** *push* (el sujeto manda el dato en `Actualizar(dato)`) o *pull* (el observador le pide el estado al sujeto).
 **En los enunciados:** "notificar", "suscribirse", "avisar cuando cambia", alertas de stock, clima, noticias. En .NET existen `event` / `delegate` (son un Observer del lenguaje), pero en el examen **implementalo con interfaces**.
 
 ```mermaid
 classDiagram
-    class ISujeto {
+    class IObserver {
         <<interface>>
-        +Suscribir(IObservador)
-        +Desuscribir(IObservador)
-        +Notificar()
+        +Actualizar(Ciudad, Clima)
     }
-    class IObservador {
-        <<interface>>
-        +Actualizar(CondicionMeteorologica)
+    class Usuario {
+        +Nombre
+        +Actualizar(Ciudad, Clima)
     }
-    class Ciudad {
-        -List~IObservador~ observadores
-        +CondicionActual
-        +CambiarCondicion(c)
+    class ClimaService {
+        <<static>>
+        +ActualizarClima(Ciudad, Clima)$
+        -Notificar(Ciudad, Clima)$
     }
-    ISujeto <|.. Ciudad
-    IObservador <|.. Usuario
-    Ciudad o-- "0..*" IObservador
+    class MemoryRepository {
+        <<static>>
+        -Dictionary~Ciudad, List~Usuario~~ suscripciones$
+        +ObtenerSuscriptos(Ciudad)$ List~Usuario~
+    }
+    IObserver <|.. Usuario
+    ClimaService ..> MemoryRepository : pide los suscriptos
+    ClimaService ..> IObserver : Actualizar()
 ```
-Código completo: [soluciones/01-Observer-Clima/Domain](../../soluciones/01-Observer-Clima/Domain).
-**Error típico (tu 1er parcial):** no tener la interfaz Sujeto, que el sujeto no tenga estado y que el observador escriba en consola.
+```csharp
+public interface IObserver                              // OBSERVADOR
+{
+    void Actualizar(Ciudad ciudad, Clima clima);
+}
 
-### 3.7 Strategy (comportamiento)
+public class Usuario : IObserver                        // OBSERVADOR CONCRETO
+{
+    public string Nombre { get; set; }
+    public void Actualizar(Ciudad ciudad, Clima clima)
+    {
+        Console.WriteLine("Soy " + Nombre + " y me llegó: " + ciudad.Nombre + " " + clima.Temperatura + " °C");
+    }
+}
+
+public static class ClimaService                        // SUJETO (en la BLL)
+{
+    public static void ActualizarClima(Ciudad ciudad, Clima clima)
+    {
+        ciudad.ClimaActual = clima;       // cambia el estado...
+        Notificar(ciudad, clima);         // ...y avisa
+    }
+
+    private static void Notificar(Ciudad ciudad, Clima clima)
+    {
+        foreach (Usuario usuario in MemoryRepository.ObtenerSuscriptos(ciudad))
+            usuario.Actualizar(ciudad, clima);
+    }
+}
+```
+Es como lo resolvió el profesor en el parcial del clima: el **sujeto es un servicio de la BLL** y las suscripciones se guardan en la DAL (`Dictionary<Ciudad, List<Usuario>>`). En el ejemplo de clase de las revistas, el sujeto es la propia `Revista`, que tiene la lista de suscriptores adentro. Las dos formas son válidas. Lo mínimo indispensable: **interfaz del observador + un sujeto que tiene la lista de suscriptos y les llama `Actualizar`**.
+Código completo: [soluciones/01-Observer-Clima](../../soluciones/01-Observer-Clima).
+**Error típico (tu 1er parcial):** que las suscripciones y la notificación no pasen por la BLL ni por la DAL, y que se pueda suscribir dos veces al mismo usuario.
+
+### 3.7 Memento (comportamiento) — visto en clase
+
+**Intención:** **guardar el estado interno** de un objeto para poder **restaurarlo después** ("deshacer"), sin romper el encapsulamiento.
+**Participantes:** **Originator** (el objeto cuyo estado se guarda; crea y restaura mementos) · **Memento** (la "foto" del estado) · **Caretaker** (guarda los mementos, normalmente en una pila, sin mirarlos por dentro).
+**En los enunciados:** "deshacer", "volver al estado anterior", "recuperar", "historial de cambios".
+**Ejemplo de clase:** un `Personaje` (originator) guarda su salud en un `Memento` antes de recibir cada golpe; el `Caretaker` apila los mementos en un `Stack<Memento>` y, al quinto golpe dado, el personaje recupera la salud del último memento.
+
+```csharp
+public class Memento                        // la "foto"
+{
+    public int Salud { get; private set; }
+    public Memento(int salud) { Salud = salud; }
+}
+
+public class Personaje                      // Originator
+{
+    public int Salud { get; private set; }
+    public Memento CrearMemento() { return new Memento(Salud); }
+    public void RestaurarMemento(Memento m) { Salud = m.Salud; }
+}
+
+public class Caretaker                      // guarda las fotos
+{
+    private Stack<Memento> mementos = new Stack<Memento>();
+    private Personaje originator;
+    public Caretaker(Personaje originator) { this.originator = originator; }
+    public void GuardarEstado() { mementos.Push(originator.CrearMemento()); }
+    public Memento ObtenerUltimoMemento() { return mementos.Count > 0 ? mementos.Pop() : null; }
+}
+```
+**Error típico:** que el Caretaker modifique el estado del memento, o guardar el objeto entero en vez de una copia de su estado (si guardás la referencia, la "foto" cambia junto con el objeto).
+
+### 3.8 Chain of Responsibility (comportamiento) — visto en clase
+
+**Intención:** pasar una solicitud por una **cadena de objetos**; cada uno decide si la **resuelve** o la **pasa al siguiente** (sucesor). Quien envía no sabe quién la va a resolver.
+**Participantes:** **Handler** (abstracto: tiene una referencia al **sucesor** y el método que atiende la solicitud) · **ConcreteHandlers** (cada eslabón con su regla) · **Cliente** (arma la cadena y manda la solicitud al primero).
+**En los enunciados:** "aprobaciones por niveles", "según el monto lo aprueba…", "escalar", "filtros en cadena".
+**Ejemplo de clase:** aprobación de préstamos. El `EjecutivoCuenta` aprueba hasta $100.000; si es más, lo pasa al `Lider` (hasta $500.000); si nadie puede, queda desaprobado.
+
+```csharp
+public abstract class Handler
+{
+    public Handler Successor { get; set; }
+    public void SetSuccessor(Handler handler) { Successor = handler; }
+    public abstract void Aprobar(Prestamo prestamo);
+}
+
+public class EjecutivoCuenta : Handler
+{
+    public override void Aprobar(Prestamo prestamo)
+    {
+        if (prestamo.Monto <= 100000)
+            prestamo.Estado = EnumEstadoAprobacion.Aprobado;     // lo resuelve
+        else if (Successor != null)
+            Successor.Aprobar(prestamo);                          // lo pasa al siguiente
+        else
+            prestamo.Estado = EnumEstadoAprobacion.Desaprobado;   // fin de la cadena
+    }
+}
+
+// Armado de la cadena (en el servicio de la BLL):
+Handler ejecutivo = new EjecutivoCuenta();
+ejecutivo.SetSuccessor(new Lider());
+ejecutivo.Aprobar(prestamo);
+```
+**Error típico:** olvidar el caso "no hay sucesor" (la solicitud se pierde sin resolverse) o armar la cadena dentro de cada handler en vez de afuera.
+
+### 3.9 Strategy (comportamiento)
 
 **Intención:** definir una **familia de algoritmos**, encapsular cada uno y hacerlos **intercambiables**. El algoritmo varía sin cambiar al cliente.
 **Participantes:** **Estrategia** (interfaz) · **EstrategiasConcretas** · **Contexto** (tiene una referencia a la Estrategia y la usa).
@@ -310,9 +417,10 @@ public class Plato {
 ```
 **Strategy vs. Decorator:** Strategy **reemplaza** el algoritmo; Decorator **suma** comportamiento alrededor.
 
-### 3.8 Template Method (comportamiento)
+### 3.10 Template Method (comportamiento) — visto en clase
 
 **Intención:** definir el **esqueleto de un algoritmo** en un método de una clase abstracta y dejar que las subclases redefinan **algunos pasos** sin cambiar la estructura.
+**Ejemplo de clase:** `ConstruccionCasa.ConstruirCasa()` siempre hace planos → cimientos → primer piso → (segundo piso) → techo → (sótano) → acabados → (pintar). `CasaLadrillo` y `CasaMadera` implementan cada paso a su manera. Los pasos opcionales se deciden con **hooks**: métodos `virtual` como `PintarRequerido()`, que devuelven `true` por defecto y la subclase puede cambiar.
 ```csharp
 public abstract class Exportador
 {
@@ -322,13 +430,13 @@ public abstract class Exportador
 }
 ```
 
-### 3.9 Facade (estructural)
+### 3.11 Facade (estructural)
 
-**Intención:** dar una **interfaz unificada y simple** a un conjunto de interfaces de un subsistema. **Tu BLL funciona como fachada**: la UI llama a `LogBLL.Registrar()` y no sabe de factories, adapters ni decoradores.
+**Intención:** dar una **interfaz unificada y simple** a un conjunto de interfaces de un subsistema. **Tu BLL funciona como fachada**: la UI llama a `LogService.Registrar()` y no sabe de factories, adapters ni decoradores.
 
-### 3.10 Repository (no es GoF, pero se usa en todos los TP)
+### 3.12 Repository (no es GoF, pero se usa en todos los TP)
 
-**Intención:** abstraer el acceso a datos detrás de una **interfaz tipo colección** (`Agregar`, `Eliminar`, `BuscarPorX`, `ObtenerTodos`). La BLL depende de `IRepositorio`, y la implementación (memoria, SQL, archivo) se cambia sin tocar el negocio.
+**Intención:** juntar en una clase de la DAL todo el acceso a los datos (`Agregar`, `Eliminar`, `BuscarPorX`, `ObtenerTodos`). La BLL le pide los datos al repositorio y no sabe si están en memoria, en SQL o en un archivo. En los TP se hace en memoria con una clase `static`; con **DAO + Factory** se puede elegir entre memoria y SQL. Explicación completa: [repositorio en memoria y en SQL](../programacion/04-repositorio-memoria-y-sql.md).
 
 ---
 
@@ -344,6 +452,8 @@ public abstract class Exportador
 | "notificar", "suscribir", "cuando cambia… avisar" | **Observer** |
 | "distintas formas de calcular", "algoritmo intercambiable" | **Strategy** |
 | "mismos pasos, distinto detalle" | **Template Method** |
+| "deshacer", "volver al estado anterior", "recuperar" | **Memento** |
+| "aprobación por niveles", "si no puede, lo pasa al siguiente", "escalar" | **Chain of Responsibility** |
 | "simplificar el acceso a un subsistema" | **Facade** |
 
 ## 5. Flashcards (tapá la columna derecha)
@@ -355,6 +465,9 @@ public abstract class Exportador
 | Participantes del Composite | Componente, Hoja, Compuesto, Cliente |
 | Participantes del Observer | Sujeto, SujetoConcreto, Observador, ObservadorConcreto |
 | Participantes del Factory Method | Producto, ProductoConcreto, Creador, CreadorConcreto |
+| Participantes del Memento | Originator, Memento, Caretaker |
+| Participantes del Chain of Responsibility | Handler (con su sucesor), ConcreteHandlers, Cliente |
+| Participantes del Template Method | Clase abstracta (con el método plantilla y los pasos), clases concretas (implementan los pasos) |
 | ¿Qué tiene de especial el constructor del Singleton? | Es privado |
 | ¿Qué relación hay entre Decorador y Componente? | El decorador ES-UN componente (implementa) y TIENE-UN componente (lo contiene) |
 | ¿Qué relación hay entre Compuesto y Componente? | El compuesto ES-UN componente y TIENE MUCHOS componentes |

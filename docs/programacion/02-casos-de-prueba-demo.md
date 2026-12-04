@@ -23,69 +23,50 @@ Cargá en la DAL (en memoria) **solo los datos que necesitan tus casos**, y eleg
 - Si el enunciado pide "dos usuarios diferentes", creás **2 usuarios**, cada uno con algo que lo distinga (uno con un perfil anidado y otro con dos perfiles).
 - Si hay un cálculo, usá números que puedas verificar a mano (en el restaurante, 150 g de lomo a $10.000/kg = $1.500).
 
-## 3. Demo en consola: el método `Caso`
+## 3. Demo en consola
 
-En consola, armá el `Program.cs` como una lista de casos numerados. Este método auxiliar muestra lo esperado y lo que pasó, **incluidos los errores de negocio**:
+En consola, armá el `Program.cs` como una lista de casos numerados. Antes de cada caso escribí **qué se espera**; después ejecutalo. Si el caso tiene que dar error, va dentro de un `try / catch` que muestra el mensaje:
 
 ```csharp
-private static void Caso(string titulo, string esperado, Action accion)
+Console.WriteLine("CASO 4: cambia el clima de Mendoza (esperado: avisa a Juan y a Maria)");
+ClimaService.ActualizarClima(mendoza, new Clima("Nublado", 15));
+
+Console.WriteLine("CASO 6: Maria se suscribe otra vez a Mendoza (esperado: error)");
+try
 {
-    Console.WriteLine();
-    Console.WriteLine("CASO " + titulo);
-    Console.WriteLine("   Esperado: " + esperado);
-    try
-    {
-        accion();
-        Console.WriteLine("   Resultado: OK");
-    }
-    catch (ReglaDeNegocioException ex)
-    {
-        Console.WriteLine("   Resultado: regla de negocio → " + ex.Message);
-    }
+    SuscripcionService.Suscribir(maria, mendoza);
+}
+catch (Exception ex)
+{
+    Console.WriteLine("   Error: " + ex.Message);
 }
 ```
 
-Y en el `Main`:
-
-```csharp
-Caso("2. Registrar una ciudad repetida", "error de regla de negocio", () =>
-    Ciudades.Registrar("buenos aires"));
-
-Caso("4. Llega clima de Buenos Aires", "Juan 2 notificaciones, Maria 1", () =>
-{
-    Ciudades.ReportarClima("Buenos Aires", "Soleado", 27);
-    Console.WriteLine("   Juan: " + Usuarios.ObtenerNotificaciones("Juan").Count
-                      + " | Maria: " + Usuarios.ObtenerNotificaciones("Maria").Count);
-});
-```
-
-`() => ...` es una **lambda**: un bloque de código que se le pasa al método para que lo ejecute adentro del `try`. Existe en C# 7.3, así que la podés usar en .NET Framework.
-
 La salida queda así, y el profesor ve cada caso con su resultado:
 ```
-CASO 4. Llega clima de Buenos Aires
-   Esperado: Juan 2 notificaciones, Maria 1
-   Juan: 2 | Maria: 1
-   Resultado: OK
+CASO 4: cambia el clima de Mendoza (esperado: avisa a Juan y a Maria)
+   -> Soy Juan y me llegó: Mendoza Nublado 15 °C
+   -> Soy Maria y me llegó: Mendoza Nublado 15 °C
+CASO 6: Maria se suscribe otra vez a Mendoza (esperado: error)
+   Error: Maria ya está suscripto a Mendoza
 ```
 
-Ejemplos completos: el `UI/Program.cs` de [01-Observer-Clima](../../soluciones/01-Observer-Clima/UI/Program.cs) (9 casos), [02-Logger](../../soluciones/02-Logger-Decorator-Factory-Adapter/UI/Program.cs) (6 casos) y [04-Restaurante](../../soluciones/04-Restaurante-BOM/UI/Program.cs) (9 casos).
+Ejemplos completos: el `UI/Program.cs` de [01-Observer-Clima](../../soluciones/01-Observer-Clima/UI/Program.cs) (8 casos), [02-Logger](../../soluciones/02-Logger-Decorator-Factory-Adapter/UI/Program.cs) (4 casos) y [04-Restaurante](../../soluciones/04-Restaurante-BOM/UI/Program.cs) (6 casos).
 
 ## 4. Demo en WinForms: el guion
 
-En WinForms los casos los ejecutás vos con el mouse, así que el guion es la tabla. Ponela como comentario al principio de `Program.cs` (o en un README) para que se vea que los casos están pensados:
+En WinForms los casos los ejecutás vos con el mouse, así que el guion es la tabla. Ponela como comentario al principio del formulario de login (o en un README) para que se vea que los casos están pensados:
 
 ```csharp
 // CASOS DE PRUEBA (se ejecutan en vivo):
-// 1. Ingresar sin datos              → "Debe ingresar usuario y contraseña."
-// 2. admin / clave incorrecta        → "Usuario o contraseña incorrectos."
-// 3. admin / admin123                → menú Administrador con Operaciones > Ventas (compuesta anidada)
-// 4. Administrador > ... > Alta venta → "Abriendo: Alta de venta"
-// 5. Sesión > Cerrar sesión          → vuelve el login
-// 6. vendedor / vende123             → menú Vendedor + Auditor, SIN Seguridad (otro usuario, otro menú)
+// 1. admin / clave incorrecta            → "Usuario o contraseña incorrectos"
+// 2. admin / 123                         → menú Administrador > Ventas, Compras, Gestión de usuarios (compuesta anidada)
+// 3. Administrador > Ventas > Alta venta → "Abriendo: Alta de venta"
+// 4. Sesión > Cerrar sesión              → vuelve el login
+// 5. vendedor / 123                      → menú Ventas + Reportes, SIN Compras ni Gestión de usuarios (otro usuario, otro menú)
 ```
 
-Ver el paso 10 del [tutorial del login](03-tutorial-login-composite.md#paso-10-probar-la-demo-con-los-2-usuarios).
+Ver el paso 7 del [tutorial del login](03-tutorial-login-composite.md#paso-7-probar-la-demo-con-los-2-usuarios).
 
 ## 5. Cómo presentarlo delante de los profesores (5 minutos)
 

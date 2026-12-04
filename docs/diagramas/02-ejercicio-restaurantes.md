@@ -22,24 +22,24 @@ Diseñar una aplicación que administre **compras, ventas y BOM** (*Bill of Mate
 
 | Sustantivo | Decisión | Por qué |
 |---|---|---|
-| Materia prima | **Clase** `MateriaPrima` | Atributos dados por el enunciado + `Revalorizar()` |
+| Materia prima | **Clase** `MateriaPrima` | Con los atributos que da el enunciado |
 | Stock | **Clase** `Stock` | Es de *una* MP *en una* sucursal y tiene cantidad: clase intermedia |
-| Sucursal | **Clase** `Sucursal` | Tiene los stocks y recibe compras, ventas y ajustes |
+| Sucursal | **Clase** `Sucursal` | Tiene la lista de stocks |
 | Categoría | **Clase** `Categoria` | Se comparte entre muchas MP (también puede ser un enum; justificalo) |
-| Unidad de medida | **Enum** `UnidadMedida` + `ConversorUnidades` | Conjunto cerrado (kg, g, l, ml, unidad) y la conversión es una regla |
+| Unidad de medida | **Enum** `UnidadMedida` + `Conversor` | Conjunto cerrado (kg, g, l, ml, unidad) y la conversión es una regla |
 | Compra, detalle | `Compra` *-- `DetalleCompra` | El detalle no existe sin la compra |
 | Proveedor | **Clase** `Proveedor` | |
-| Factura abonada | **Atributo** `montoFactura` de Compra | El enunciado solo pide el monto |
+| Factura abonada | **Atributo** `MontoFactura` de Compra | El enunciado solo pide el monto |
 | Venta, detalle | `Venta` *-- `DetalleVenta` | |
 | Cliente | **Clase** `Cliente` (nombre, DNI) | |
 | Plato / BOM | **Clase** `Plato` + `ItemReceta` | La BOM es la lista de ítems de receta; cada ítem tiene MP, cantidad y U.M. propia |
 | Bebida, postre, pan, reventa | **Clase** `ProductoReventa` | Se compra (es una MP: tiene stock) **y** se vende |
-| "Plato o ítem individual" en una venta | **Interfaz** `IVendible` | El detalle de venta acepta las dos cosas: polimorfismo |
+| "Plato o ítem individual" en una venta | **Interfaz** `IVendible` | El detalle de venta acepta las dos cosas |
 | Movimiento | **Clase** `Movimiento` + enum `TipoMovimiento` | |
-| Repositorio aparte | **Interfaz** `IRepositorioMovimientos` | Patrón Repository |
+| Repositorio aparte | `MovimientoRepository` en la DAL | Va en la persistencia, no en el dominio |
 | Traspaso entre sucursales | **No se modela** | Fuera de alcance |
 
-## Diagrama
+## Diagrama (Domain)
 
 ```mermaid
 classDiagram
@@ -47,14 +47,12 @@ classDiagram
 
     class Sucursal {
         +string Nombre
-        +ObtenerStock(MateriaPrima) decimal
-        +RegistrarCompra(Compra)
-        +RegistrarVenta(Venta)
-        +AjustarStock(MateriaPrima, decimal, string)
+        +List~Stock~ Stocks
+        +ObtenerStock(MateriaPrima) Stock
     }
     class Stock {
+        +MateriaPrima MateriaPrima
         +decimal Cantidad
-        +bool DebePedir
     }
     class Categoria {
         +string Nombre
@@ -67,7 +65,7 @@ classDiagram
         Mililitro
         Unidad
     }
-    class ConversorUnidades {
+    class Conversor {
         <<static>>
         +Convertir(decimal, UnidadMedida, UnidadMedida)$ decimal
     }
@@ -76,31 +74,29 @@ classDiagram
         +UnidadMedida UnidadMedida
         +decimal PuntoPedido
         +decimal PrecioUnitario
-        +Revalorizar(decimal)
     }
     class IVendible {
         <<interface>>
         +string Nombre
-        +decimal PrecioVenta
-        +ObtenerConsumo(decimal) Dictionary
+        +ObtenerPrecioVenta() decimal
     }
     class ProductoReventa {
         +decimal PrecioVenta
     }
     class Plato {
         +string Nombre
+        +List~ItemReceta~ Receta
         +PrecioCostoTotal() decimal
         +PrecioVentaSugerido() decimal
     }
     class ItemReceta {
         +decimal Cantidad
         +UnidadMedida UnidadMedida
-        +CantidadEnUnidadDeLaMateriaPrima() decimal
+        +CantidadConvertida() decimal
         +Costo() decimal
     }
     class Proveedor {
         +string RazonSocial
-        +string Cuit
     }
     class Compra {
         +DateTime Fecha
@@ -109,7 +105,6 @@ classDiagram
     class DetalleCompra {
         +decimal Cantidad
         +decimal PrecioUnitario
-        +decimal Subtotal
     }
     class Cliente {
         +string Nombre
@@ -117,12 +112,10 @@ classDiagram
     }
     class Venta {
         +DateTime Fecha
-        +decimal Total
+        +Total() decimal
     }
     class DetalleVenta {
-        +decimal Cantidad
-        +decimal PrecioUnitario
-        +decimal Subtotal
+        +int Cantidad
     }
     class TipoMovimiento {
         <<enumeration>>
@@ -135,12 +128,6 @@ classDiagram
         +TipoMovimiento Accion
         +decimal CantidadAnterior
         +decimal CantidadActual
-        +string Motivo
-    }
-    class IRepositorioMovimientos {
-        <<interface>>
-        +Registrar(Movimiento)
-        +ObtenerTodos() List~Movimiento~
     }
 
     Sucursal "1" *-- "0..*" Stock
@@ -151,32 +138,31 @@ classDiagram
     IVendible <|.. Plato
     Plato "1" *-- "1..*" ItemReceta : BOM
     ItemReceta "0..*" --> "1" MateriaPrima
-    ItemReceta ..> ConversorUnidades
+    ItemReceta ..> Conversor
     Compra "0..*" --> "1" Proveedor
+    Compra "0..*" --> "1" Sucursal
     Compra "1" *-- "1..*" DetalleCompra
     DetalleCompra "0..*" --> "1" MateriaPrima
-    Sucursal ..> Compra : registra
     Venta "0..*" --> "1" Cliente
+    Venta "0..*" --> "1" Sucursal
     Venta "1" *-- "1..*" DetalleVenta
     DetalleVenta "0..*" --> "1" IVendible
-    Sucursal ..> Venta : registra
-    Sucursal --> IRepositorioMovimientos : registra movimientos
-    IRepositorioMovimientos o-- "0..*" Movimiento
     Movimiento --> "1" MateriaPrima
     Movimiento --> "1" Sucursal
 ```
 
+**Fuera del diagrama del dominio (pero en el código):** en la BLL, `VentaService.RegistrarVenta`, `CompraService.RegistrarCompra` y `StockService.CambiarStock`; en la DAL, `MovimientoRepository` (el "repositorio aparte").
+
 ## Decisiones de diseño (escribilas al lado del diagrama: suman puntos)
 
 1. **`ProductoReventa` hereda de `MateriaPrima`** porque se compra, tiene stock y tiene U.M. igual que una MP; e **implementa `IVendible`** porque además se vende tal cual. Así `DetalleCompra` acepta MP y productos de reventa (punto 4) sin duplicar código.
-2. **`IVendible.ObtenerConsumo(cantidad)` es polimorfismo**: el `Plato` devuelve su receta multiplicada por la cantidad (convertida a la U.M. de cada MP) y el `ProductoReventa` se devuelve a sí mismo. `Sucursal.RegistrarVenta` descuenta sin preguntar *qué* es cada ítem.
-3. **`ItemReceta` tiene su propia U.M.** (la BOM está en gramos y la MP en kg) y convierte con `ConversorUnidades`. Por eso 150 g de lomo a $10.000/kg cuestan $1.500, y 10 kg quedan en 9,85 kg.
+2. **`DetalleVenta` apunta a `IVendible`**: puede ser un `Plato` o un `ProductoReventa`. Al vender, `VentaService` se fija qué es: si es un plato, descuenta cada materia prima de la receta; si es un producto de reventa, lo descuenta a él.
+3. **`ItemReceta` tiene su propia U.M.** (la BOM está en gramos y la MP en kg) y convierte con `Conversor`. Por eso 150 g de lomo a $10.000/kg cuestan $1.500, y 10 kg quedan en 9,85 kg.
 4. **`Stock` es una clase intermedia** entre `Sucursal` y `MateriaPrima`: el mismo lomo tiene 10 kg en la sucursal X y 4 kg en la Y.
-5. **Revalorización:** al registrar una compra, `MateriaPrima.Revalorizar(precio)` actualiza el precio unitario con el **último precio de compra**, y el costo de los platos se recalcula solo. (Otra interpretación válida: el **precio promedio ponderado**; si elegís esa, aclaralo.)
-6. **`DetalleVenta` guarda el `PrecioUnitario`** al momento de la venta, para que un cambio de precio posterior no modifique las ventas pasadas.
-7. **Movimientos:** cada cambio de stock (compra, venta o ajuste) crea un `Movimiento` con la cantidad anterior y la actual, y se guarda en `IRepositorioMovimientos` (el "repositorio aparte", patrón Repository).
-8. La venta **valida todo el stock antes de descontar** (o se descuenta todo, o nada).
-9. **Fuera de alcance:** traspaso entre sucursales e impuestos.
+5. **Revalorización:** al registrar una compra, se reemplaza el `PrecioUnitario` de la MP por el **último precio de compra**, y el costo de los platos se recalcula solo. (Otra interpretación válida: el **precio promedio ponderado**; si elegís esa, aclaralo.)
+6. **Movimientos:** todo cambio de stock pasa por `StockService.CambiarStock`, que crea un `Movimiento` con la cantidad anterior y la actual y lo guarda en `MovimientoRepository`.
+7. La venta **controla primero todo el stock** y después descuenta (si falta algo, no se descuenta nada).
+8. **Fuera de alcance:** traspaso entre sucursales e impuestos.
 
 ## Trazabilidad: punto del enunciado → dónde se resuelve
 
@@ -185,20 +171,20 @@ classDiagram
 | 1. Stock por sucursal | `Sucursal *-- Stock --> MateriaPrima` |
 | 1. Atributos de la MP | `MateriaPrima` (nombre, categoría, U.M., punto de pedido, precio unitario) |
 | 1. Compra con proveedor, fecha, monto y detalle | `Compra`, `Proveedor`, `DetalleCompra` |
-| 1. Revaloriza | `MateriaPrima.Revalorizar()` llamado desde `Sucursal.RegistrarCompra()` |
+| 1. Revaloriza | `CompraService.RegistrarCompra()` actualiza `PrecioUnitario` |
 | 2. Cliente (nombre, DNI) | `Cliente` |
 | 2. Platos + ítems individuales | `DetalleVenta --> IVendible` (Plato o ProductoReventa) |
-| 2. Descontar stock | `Sucursal.RegistrarVenta()` + `IVendible.ObtenerConsumo()` |
+| 2. Descontar stock | `VentaService.RegistrarVenta()` |
 | 3. BOM con cantidad y U.M. | `Plato *-- ItemReceta` |
 | 3. Costo y precio sugerido ×1,7 | `Plato.PrecioCostoTotal()`, `PrecioVentaSugerido()` |
-| 3. Conversión de unidades | `ConversorUnidades.Convertir()` |
+| 3. Conversión de unidades | `Conversor.Convertir()` |
 | 4. Reventa en compras y ventas | `ProductoReventa : MateriaPrima, IVendible` |
-| 5. Movimientos en un repositorio aparte | `Movimiento`, `TipoMovimiento`, `IRepositorioMovimientos` |
+| 5. Movimientos en un repositorio aparte | `Movimiento`, `TipoMovimiento`, `MovimientoRepository` |
 | 6. Traspaso | No modelado |
 
 ## El código que demuestra que el diagrama funciona
 
-[soluciones/04-Restaurante-BOM](../../soluciones/04-Restaurante-BOM): una demo de consola con 9 casos de prueba, entre ellos el costo de la milanesa (= $2.030), el precio sugerido (= $3.451) y la venta que deja el lomo en 9,85 kg.
+[soluciones/04-Restaurante-BOM](../../soluciones/04-Restaurante-BOM): una demo de consola con 6 casos de prueba, entre ellos el costo de la milanesa (= $2.030), el precio sugerido (= $3.451) y la venta que deja el lomo en 9,85 kg.
 
 </details>
 

@@ -44,8 +44,8 @@ flowchart TB
 | Capa | Responsabilidad | Qué **sí** va | Qué **no** va |
 |---|---|---|---|
 | **UI** | Interactuar con el usuario | Forms, controles, `MessageBox`, `Console.WriteLine`, `try/catch` que muestra errores | Reglas de negocio, SQL, `new Repositorio()` |
-| **BLL** | Reglas del negocio | Validaciones, cálculos, coordinar entidades, aplicar patrones, lanzar excepciones de negocio | Controles visuales, SQL |
-| **DAL** | Persistir y recuperar | Interfaces de repositorio, implementaciones (memoria, SQL con ADO.NET, archivo) | Validaciones de negocio, UI |
+| **BLL** | Reglas del negocio | Servicios (`ClimaService`, `LoginService`): validaciones, cálculos, aplicar patrones, `throw new Exception(...)` | Controles visuales, SQL |
+| **DAL** | Persistir y recuperar | Repositorios: en memoria (`List` static) o con SQL Server (ADO.NET) | Validaciones de negocio, UI |
 | **Domain** | Representar el dominio | Clases con propiedades y comportamiento propio (`Plato.PrecioCostoTotal()`) | Acceso a datos, consola |
 | **Servicios** | Funciones transversales | Encriptador, logger genérico, manejo de idioma | Lógica de un dominio en particular |
 
@@ -53,19 +53,17 @@ flowchart TB
 
 ### Reglas de oro
 
-1. **Una capa = un proyecto** (Biblioteca de clases .NET Framework). Las carpetas dentro de un proyecto **no son capas**.
+1. **Una capa = un proyecto** (Biblioteca de clases .NET Framework). En algún ejemplo de clase las capas son carpetas de un mismo proyecto, pero cuando el enunciado pide capas, usá **proyectos**: es lo que te pidieron corregir en el 2do parcial.
 2. **Dependencias en un solo sentido, hacia abajo.** Nunca circulares (Visual Studio ni siquiera te deja).
-3. **La UI no referencia la DAL.** Si en un Form escribís `new UsuarioRepositorioMemoria()`, rompiste las capas.
-4. **La BLL depende de interfaces de la DAL** (`IRepositorio`), no de clases concretas, siempre que se pueda.
-5. Las **excepciones de negocio** se lanzan en la BLL y se **muestran** en la UI.
-6. Cada capa **solo hace su trabajo**: alta cohesión, bajo acoplamiento.
+3. **La UI no referencia la DAL.** Si en un Form escribís `UsuarioRepository.BuscarPorNombre(...)`, rompiste las capas: tiene que pasar por un servicio de la BLL.
+4. Los **errores de negocio** se lanzan en la BLL (`throw new Exception(...)`) y se **muestran** en la UI (`catch` → `MessageBox.Show` o `Console.WriteLine`).
+5. Cada capa **solo hace su trabajo**: alta cohesión, bajo acoplamiento.
 
 ### ¿Cómo sabe el profesor que "no aplicaste capas"?
 
 - Hay un solo proyecto, o los proyectos existen pero están vacíos (`Class1.cs`).
 - La UI crea entidades y las manipula sin pasar por la BLL.
 - La BLL es un "pasamanos": `public void Agregar(X x) { repo.Agregar(x); }` sin ninguna validación.
-- Las entidades escriben en consola o abren formularios.
 - La UI referencia la DAL.
 
 ## 4. Flujo de un caso de uso (ejemplo: login)
@@ -74,22 +72,20 @@ flowchart TB
 sequenceDiagram
     actor U as Usuario
     participant F as FormLogin (UI)
-    participant L as LoginBLL (BLL)
-    participant R as IUsuarioRepositorio (DAL)
-    participant S as Sesion (Singleton)
+    participant L as LoginService (BLL)
+    participant R as UsuarioRepository (DAL)
     U->>F: escribe usuario y clave, click Ingresar
     F->>L: Login(usuario, clave)
-    L->>L: valida campos vacíos
     L->>R: BuscarPorNombre(usuario)
     R-->>L: Usuario (o null)
-    L->>L: compara hash(clave) con PasswordHash
-    alt credenciales válidas
-        L->>S: Iniciar(usuario)
-        L-->>F: Usuario
-        F->>F: DialogResult = OK → abre principal
-    else inválidas
-        L-->>F: throw ReglaDeNegocioException
-        F->>F: muestra el mensaje en lblError
+    L->>L: compara la clave
+    alt usuario y clave correctos
+        L->>L: UsuarioLogueado = usuario
+        L-->>F: (vuelve sin error)
+        F->>F: se oculta y abre FormPrincipal
+    else incorrectos
+        L-->>F: throw Exception("Usuario o contraseña incorrectos")
+        F->>F: MessageBox.Show(ex.Message)
     end
 ```
 

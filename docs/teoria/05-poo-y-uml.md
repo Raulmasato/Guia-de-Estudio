@@ -5,9 +5,9 @@
 | Pilar | Qué es | En C# |
 |---|---|---|
 | **Abstracción** | Quedarse con lo esencial de una entidad para el problema y ignorar el resto | Clases e interfaces que modelan el dominio (`MateriaPrima` tiene nombre, U.M. y precio, no "color del envase") |
-| **Encapsulamiento** | Ocultar el estado interno y exponer solo lo necesario; el objeto protege sus reglas | `private` en campos, `{ get; private set; }`, devolver `AsReadOnly()` en vez de la lista interna |
+| **Encapsulamiento** | Ocultar el estado interno y exponer solo lo necesario; el objeto protege sus reglas | campos `private` (`private List<Componente> hijos`) y métodos públicos para usarlos (`Agregar`, `ObtenerHijos`); `{ get; private set; }` si solo la clase lo puede cambiar (`LoginService.UsuarioLogueado`) |
 | **Herencia** | Una clase deriva de otra y reutiliza o especializa su comportamiento (relación **es-un**) | `class ProductoReventa : MateriaPrima` |
-| **Polimorfismo** | El mismo mensaje produce comportamientos distintos según el objeto concreto | `IVendible.ObtenerConsumo()`: el `Plato` descuenta su receta y el `ProductoReventa` se descuenta a sí mismo; `virtual`/`override` |
+| **Polimorfismo** | El mismo mensaje produce comportamientos distintos según el objeto concreto | `IVendible.ObtenerPrecioVenta()`: el `Plato` calcula costo × 1,7 y el `ProductoReventa` devuelve su precio; `abstract`/`override` en `Patente` y `Familia` |
 
 ### Clase, objeto, interfaz, clase abstracta
 
@@ -23,7 +23,7 @@
 | ¿Constructor? | No | Sí (protected) |
 
 ### Modificadores de acceso
-`public` (todos) · `private` (solo la clase) · `protected` (la clase y sus hijas) · `internal` (solo el mismo proyecto o assembly; muy útil en capas, por ejemplo `Sesion.Iniciar` es `internal` para que solo la BLL lo use).
+`public` (todos) · `private` (solo la clase) · `protected` (la clase y sus hijas) · `internal` (solo el mismo proyecto o assembly; ojo: si creás una clase sin poner nada, es `internal` y **no se ve desde otro proyecto**; en capas las clases van `public`).
 
 ### Sobrecarga vs. sobrescritura
 - **Sobrecarga (overload)**: mismo nombre, distintos parámetros, en la misma clase (`LoggerFactory.Crear(tipo)` y `Crear(tipo, ruta)`).
@@ -38,7 +38,7 @@
   - **O**pen/Closed: abierto a la extensión, cerrado a la modificación (agregar un decorador nuevo sin tocar los que existen).
   - **L**iskov: una subclase tiene que poder usarse donde se usa su padre.
   - **I**nterface Segregation: interfaces chicas y específicas.
-  - **D**ependency Inversion: depender de abstracciones (`IRepositorio`), no de concreciones; por eso los constructores de la BLL reciben interfaces.
+  - **D**ependency Inversion: depender de abstracciones (interfaces), no de concreciones. Ejemplo: `LogService` trabaja con `ILogger` y no sabe si es memoria o archivo.
 
 ## 3. UML: diagramas que tenés que saber
 
@@ -73,7 +73,7 @@ Muestra los **mensajes entre objetos en el tiempo**: líneas de vida verticales,
 ```csharp
 public class Familia : Componente
 {
-    private readonly List<Componente> _hijos;
+    private List<Componente> hijos;
 }
 ```
 → `Componente <|-- Familia` (herencia) y `Familia o-- "0..*" Componente` (agregación, porque los hijos existen por sí mismos).
@@ -81,8 +81,8 @@ public class Familia : Componente
 ```csharp
 public class Venta
 {
-    private readonly List<DetalleVenta> _detalles;   // los crea la venta: AgregarDetalle(...)
-    public Cliente Cliente { get; private set; }
+    public List<DetalleVenta> Detalles { get; set; }   // los detalles son parte de la venta
+    public Cliente Cliente { get; set; }
 }
 ```
 → `Venta "1" *-- "1..*" DetalleVenta` (composición) y `Venta --> "1" Cliente` (asociación).

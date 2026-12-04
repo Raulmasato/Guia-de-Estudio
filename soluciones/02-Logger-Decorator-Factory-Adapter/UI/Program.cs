@@ -1,89 +1,65 @@
-using System;
-using System.IO;
-using Domain;
 using BLL;
+using Domain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.IO;
 
 namespace UI
 {
-    // DEMO para mostrar en el examen: cada CASO es un caso de prueba
-    // con lo que se espera y lo que realmente pasa.
+    // DEMO para mostrar en el examen: cada CASO dice qué se espera y después se ve qué pasa.
     internal class Program
     {
-        private static void Main(string[] args)
+        static void Main(string[] args)
         {
-            // Arranca con el archivo vacío para que el resultado sea siempre el mismo.
-            if (File.Exists(LoggerFactory.RutaPorDefecto)) File.Delete(LoggerFactory.RutaPorDefecto);
+            if (File.Exists("logs.txt")) File.Delete("logs.txt");   // arranca siempre igual
 
-            LogBLL memoria = new LogBLL(TipoLogger.Memoria, Severidad.Baja, false);
-            LogBLL archivo = new LogBLL(TipoLogger.Archivo, Severidad.Baja, true);
-            LogBLL sql = new LogBLL(TipoLogger.BaseDeDatos, Severidad.Media, true);
+            Console.WriteLine("CASO 1: Factory crea un logger en MEMORIA, sin decoradores");
+            Console.WriteLine("        (esperado: guarda los 3 logs y no muestra nada al guardar)");
+            LogService.Configurar(TipoLogger.Memoria, false, false);
+            Registrar3Logs();
+            Mostrar();
 
-            Caso("1. Factory: logger en MEMORIA sin decoradores, se guardan 3 logs",
-                 "se guardan los 3 y no se muestra nada al guardar", () =>
+            Console.WriteLine("CASO 2: mensaje vacío (esperado: error)");
+            try
             {
-                Registrar3(memoria);
-                Mostrar(memoria);
-            });
-
-            Caso("2. Mensaje vacío", "error de regla de negocio", () =>
-                memoria.Registrar("   ", Severidad.Alta));
-
-            Caso("3. Mensaje de más de 500 caracteres", "error de regla de negocio", () =>
-                memoria.Registrar(new string('x', 501), Severidad.Alta));
-
-            Caso("4. ARCHIVO (Adapter) + decorador de CONSOLA",
-                 "cada log se muestra al guardarlo (Decorator) y después se leen 3 desde el archivo (Adapter)", () =>
+                LogService.Registrar("", Severidad.Alta);
+            }
+            catch (Exception ex)
             {
-                Registrar3(archivo);
-                Console.WriteLine("   Líneas en " + LoggerFactory.RutaPorDefecto + ": "
-                                  + File.ReadAllLines(LoggerFactory.RutaPorDefecto).Length);
-                Mostrar(archivo);
-            });
+                Console.WriteLine("   Error: " + ex.Message);
+            }
 
-            Caso("5. BASE DE DATOS (Adapter) + CONSOLA + FILTRO severidad Media (2 decoradores apilados)",
-                 "el log de severidad Baja se descarta: se muestran y guardan solo 2", () =>
-            {
-                Registrar3(sql);
-                Mostrar(sql);
-            });
+            Console.WriteLine("CASO 3: logger de ARCHIVO (Adapter) + decorador de CONSOLA");
+            Console.WriteLine("        (esperado: muestra cada log al guardarlo y después lee 3 del archivo)");
+            LogService.Configurar(TipoLogger.Archivo, true, false);
+            Registrar3Logs();
+            Mostrar();
 
-            Caso("6. Consultar solo los logs de severidad Alta (en memoria)", "1 log", () =>
-                Console.WriteLine("   Cantidad: " + memoria.ObtenerPorSeveridad(Severidad.Alta).Count));
+            Console.WriteLine("CASO 4: MEMORIA + CONSOLA + FILTRO (2 decoradores apilados)");
+            Console.WriteLine("        (esperado: el log de severidad Baja no se muestra ni se guarda)");
+            LogService.Configurar(TipoLogger.Memoria, true, true);
+            Registrar3Logs();
+            Mostrar();
 
-            Console.WriteLine();
-            Console.WriteLine("Presione una tecla para salir...");
             Console.ReadKey();
         }
 
-        private static void Registrar3(LogBLL logs)
+        private static void Registrar3Logs()
         {
-            logs.Registrar("Inicio de sesión", Severidad.Baja);
-            logs.Registrar("Stock bajo de harina", Severidad.Media);
-            logs.Registrar("No se pudo conectar | reintentando", Severidad.Alta);
+            LogService.Registrar("Inicio de sesión", Severidad.Baja);
+            LogService.Registrar("Stock bajo de harina", Severidad.Media);
+            LogService.Registrar("No se pudo conectar", Severidad.Alta);
         }
 
-        private static void Mostrar(LogBLL logs)
+        private static void Mostrar()
         {
-            Console.WriteLine("   Guardados (" + logs.ObtenerTodos().Count + "):");
-            foreach (Log log in logs.ObtenerTodos())
+            Console.WriteLine("   Guardados: " + LogService.ObtenerTodos().Count);
+            foreach (Log log in LogService.ObtenerTodos())
             {
-                Console.WriteLine("     " + log);
-            }
-        }
-
-        private static void Caso(string titulo, string esperado, Action accion)
-        {
-            Console.WriteLine();
-            Console.WriteLine("CASO " + titulo);
-            Console.WriteLine("   Esperado: " + esperado);
-            try
-            {
-                accion();
-                Console.WriteLine("   Resultado: OK");
-            }
-            catch (ReglaDeNegocioException ex)
-            {
-                Console.WriteLine("   Resultado: regla de negocio → " + ex.Message);
+                Console.WriteLine("     " + log.Fecha + " " + log.Severidad + ": " + log.Mensaje);
             }
         }
     }

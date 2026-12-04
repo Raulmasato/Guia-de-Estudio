@@ -24,7 +24,6 @@ namespace UI
             this.lblPassword = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.btnIngresar = new System.Windows.Forms.Button();
-            this.lblError = new System.Windows.Forms.Label();
             this.lblAyuda = new System.Windows.Forms.Label();
             this.SuspendLayout();
             //
@@ -67,31 +66,23 @@ namespace UI
             this.btnIngresar.UseVisualStyleBackColor = true;
             this.btnIngresar.Click += new System.EventHandler(this.btnIngresar_Click);
             //
-            // lblError
-            //
-            this.lblError.ForeColor = System.Drawing.Color.Firebrick;
-            this.lblError.Location = new System.Drawing.Point(24, 130);
-            this.lblError.Name = "lblError";
-            this.lblError.Size = new System.Drawing.Size(276, 20);
-            //
             // lblAyuda
             //
             this.lblAyuda.ForeColor = System.Drawing.Color.Gray;
-            this.lblAyuda.Location = new System.Drawing.Point(24, 156);
+            this.lblAyuda.Location = new System.Drawing.Point(24, 130);
             this.lblAyuda.Name = "lblAyuda";
             this.lblAyuda.Size = new System.Drawing.Size(276, 40);
-            this.lblAyuda.Text = "Prueba: admin/admin123 · vendedor/vende123";
+            this.lblAyuda.Text = "Usuarios: admin / 123  ·  vendedor / 123";
             //
             // FormLogin
             //
             this.AcceptButton = this.btnIngresar;   // Enter = Ingresar
-            this.ClientSize = new System.Drawing.Size(324, 206);
+            this.ClientSize = new System.Drawing.Size(324, 180);
             this.Controls.Add(this.lblUsuario);
             this.Controls.Add(this.txtUsuario);
             this.Controls.Add(this.lblPassword);
             this.Controls.Add(this.txtPassword);
             this.Controls.Add(this.btnIngresar);
-            this.Controls.Add(this.lblError);
             this.Controls.Add(this.lblAyuda);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -109,7 +100,6 @@ namespace UI
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnIngresar;
-        private System.Windows.Forms.Label lblError;
         private System.Windows.Forms.Label lblAyuda;
     }
 }

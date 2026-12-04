@@ -2,6 +2,25 @@
 
 > La grilla de la práctica (foto del parcial): **20 patrones · 20 interfaz de usuario · 20 aplicación en capas · 20 persistencia · 20 claridad, legibilidad y documentación.** Esta receta cubre los cinco.
 
+## El nivel que piden: el estilo de los ejemplos de clase
+
+Los ejemplos del profesor (préstamos con Chain of Responsibility, clima con Observer, casas con Template Method, personaje con Memento) son **programas chicos y directos**. No hace falta más que esto:
+
+| Capa | Cómo la hace el profesor |
+|---|---|
+| **Domain** (o `DomainModel`) | Clases con propiedades `public … { get; set; }`, enums y las interfaces o clases abstractas del patrón (`IObserver`, `Handler`). Un constructor solo cuando hace falta inicializar algo (`Estado = Solicitado`) |
+| **BLL** | Clases **`static`** con nombre `XxxService` (`ClimaService`, `PrestamoService`, `SuscripcionService`). Ahí van las reglas y se usa el patrón (el sujeto que notifica, la cadena de aprobación) |
+| **DAL** | Un repositorio **`static`** en memoria (`MemoyRepository`) con `List<>` o `Dictionary<>`, métodos `Agregar`, `Obtener`, `GetByX`, y control de duplicados con un `foreach` |
+| **UI** | El `Program.cs` (o el form) arma los datos de prueba y llama a los servicios, mostrando el resultado en pantalla |
+
+Detalles que se repiten en sus ejemplos:
+- Comentarios que marcan el **rol de cada clase en el patrón** (`//SUBJECT`, `// Crear el Originator`).
+- Mensajes por consola dentro de las clases del patrón (`Console.WriteLine($"Ejecutando la aprobación -> Lider")`) para que se **vea funcionar** en la demo.
+- Para errores, `throw new Exception("...")` alcanza.
+- Las capas pueden ser **proyectos** (préstamos: `DomainModel`, `BLL` y la UI) o **carpetas** dentro de un proyecto (clima: `Domain`, `Bll`, `Dal`). Cuando el enunciado dice *"mínimamente 4 capas (UI + BLL + DAL + DomainModel)"*, usá **proyectos**: es lo que te pidieron corregir en el 2do parcial.
+
+Toda la guía está escrita con este estilo. Ejemplo completo: el [tutorial del login](03-tutorial-login-composite.md).
+
 ## 0. Antes de tocar la PC (10 % del tiempo)
 
 1. Leé el enunciado entero **dos veces**.
@@ -23,126 +42,130 @@
 | # | Paso | Qué hacer | Compilar |
 |---|---|---|---|
 | 1 | **Solución** | Proyectos .NET Framework + referencias ([setup](00-setup-net-framework.md)) | ✅ |
-| 2 | **Domain** | Entidades con constructor y `{ get; private set; }`. Enums. `ReglaDeNegocioException`. Interfaces del patrón que sean del dominio (`IObservador`, `Componente`) | ✅ |
-| 3 | **DAL** | `interface IRepositorio` + `RepositorioMemoria` (lista). Si hay "base en memoria" compartida: Singleton con datos de prueba | ✅ |
-| 4 | **BLL** | Una clase `XxxBLL` por caso de uso, con **validaciones** que lanzan excepción. Dos constructores: uno por defecto (para la UI) y uno que recibe la interfaz del repositorio (para poder cambiarlo, por ejemplo por uno SQL). Factories y decoradores | ✅ |
-| 5 | **UI + demo** | Solo llama a la BLL. `try { ... } catch (ReglaDeNegocioException ex) { mostrar ex.Message }`. Armá la demo como **casos de prueba** numerados: por cada caso de uso, 1 camino feliz + 1 o 2 errores, y por cada patrón un caso que lo muestre funcionando ([cómo](02-casos-de-prueba-demo.md)) | ✅ ▶️ ejecutar |
-| 6 | **Documentación** | Comentarios `///` en las clases clave indicando el **rol en el patrón**, y un README corto | ✅ |
+| 2 | **Domain** | Clases con `{ get; set; }`, enums y las interfaces o clases abstractas del patrón (`IObserver`, `Componente`) | ✅ |
+| 3 | **DAL** | Repositorio `static` en memoria: una `List<>` (o `Dictionary<>`) `static`, métodos `Agregar` / `Buscar` / `ObtenerTodos` y datos de prueba en un constructor `static` ([explicación](04-repositorio-memoria-y-sql.md)) | ✅ |
+| 4 | **BLL** | Clases `static` `XxxService`: llaman a la DAL, tienen las reglas (`throw new Exception("...")`) y usan el patrón | ✅ |
+| 5 | **UI + demo** | Solo llama a los servicios. `try { ... } catch (Exception ex) { mostrar ex.Message }`. Armá la demo como **casos de prueba** numerados: por cada punto del enunciado, 1 caso que funciona + 1 que da error, y por cada patrón un caso que lo muestre ([cómo](02-casos-de-prueba-demo.md)) | ✅ ▶️ ejecutar |
+| 6 | **Documentación** | Comentarios que digan el **rol de cada clase en el patrón** (`// PATRÓN OBSERVER - SUJETO`) | ✅ |
 
 > **Compilá después de cada paso** (Ctrl+Shift+B). Diez errores juntos al final te hacen perder el parcial; uno por vez se arregla en un minuto.
 
 ## 2. Plantillas mínimas por capa (C# 7.3)
 
-**Domain: entidad**
-```csharp
-using System;
+Ejemplo: registrar clientes sin DNI repetido. (Visual Studio ya pone arriba los `using System; using System.Collections.Generic; ...`; acá solo se muestran los que tenés que agregar vos.)
 
+**Domain: la entidad**
+```csharp
 namespace Domain
 {
     public class Cliente
     {
-        public Cliente(string nombre, string dni)
-        {
-            Nombre = nombre;
-            Dni = dni;
-        }
+        public string Nombre { get; set; }
 
-        public string Nombre { get; private set; }
-        public string Dni { get; private set; }
-    }
-
-    public class ReglaDeNegocioException : Exception
-    {
-        public ReglaDeNegocioException(string mensaje) : base(mensaje) { }
+        public string Dni { get; set; }
     }
 }
 ```
 
-**DAL: repositorio**
+**DAL: el repositorio en memoria**
 ```csharp
-using System.Collections.Generic;
-using System.Linq;
 using Domain;
 
 namespace DAL
 {
-    public interface IClienteRepositorio
+    public static class ClienteRepository
     {
-        void Agregar(Cliente c);
-        Cliente BuscarPorDni(string dni);
-        List<Cliente> ObtenerTodos();
-    }
+        private static List<Cliente> clientes = new List<Cliente>();
 
-    public class ClienteRepositorioMemoria : IClienteRepositorio
-    {
-        private readonly List<Cliente> _clientes = new List<Cliente>();
-        public void Agregar(Cliente c) { _clientes.Add(c); }
-        public Cliente BuscarPorDni(string dni) { return _clientes.FirstOrDefault(c => c.Dni == dni); }
-        public List<Cliente> ObtenerTodos() { return new List<Cliente>(_clientes); }
+        public static void Agregar(Cliente cliente)
+        {
+            clientes.Add(cliente);
+        }
+
+        public static Cliente BuscarPorDni(string dni)
+        {
+            foreach (Cliente item in clientes)
+            {
+                if (item.Dni == dni)
+                    return item;
+            }
+            return null;
+        }
+
+        public static List<Cliente> ObtenerTodos()
+        {
+            return clientes;
+        }
     }
 }
 ```
 
-**BLL: reglas de negocio**
+**BLL: el servicio con las reglas**
 ```csharp
-using System.Collections.Generic;
-using Domain;
 using DAL;
+using Domain;
 
 namespace BLL
 {
-    public class ClienteBLL
+    public static class ClienteService
     {
-        private readonly IClienteRepositorio _repo;
-
-        public ClienteBLL() : this(new ClienteRepositorioMemoria()) { }     // UI
-        public ClienteBLL(IClienteRepositorio repo) { _repo = repo; }       // otro repositorio (ej. SQL)
-
-        public Cliente Registrar(string nombre, string dni)
+        public static void Registrar(Cliente cliente)
         {
-            if (string.IsNullOrWhiteSpace(nombre))
-                throw new ReglaDeNegocioException("El nombre es obligatorio.");
-            if (_repo.BuscarPorDni(dni) != null)
-                throw new ReglaDeNegocioException("Ya existe un cliente con ese DNI.");
+            if (string.IsNullOrEmpty(cliente.Nombre))
+                throw new Exception("El nombre es obligatorio");
 
-            Cliente c = new Cliente(nombre.Trim(), dni);
-            _repo.Agregar(c);
-            return c;
+            if (ClienteRepository.BuscarPorDni(cliente.Dni) != null)
+                throw new Exception("Ya existe un cliente con ese DNI");
+
+            ClienteRepository.Agregar(cliente);
         }
 
-        public List<Cliente> ObtenerTodos() { return _repo.ObtenerTodos(); }
+        public static List<Cliente> ObtenerTodos()
+        {
+            return ClienteRepository.ObtenerTodos();
+        }
     }
 }
 ```
-> Ojo: si dos BLL tienen que ver **los mismos datos**, el `new ClienteRepositorioMemoria()` del constructor por defecto crea listas distintas. Solución: un Singleton `BaseDeDatosMemoria.Instancia` en la DAL ([ejemplo](../../soluciones/01-Observer-Clima/DAL/Repositorios.cs)).
 
-**UI: consola**
+**UI: la demo en consola**
 ```csharp
-using System;
-using Domain;
 using BLL;
+using Domain;
 
 namespace UI
 {
     internal class Program
     {
-        private static void Main(string[] args)
+        static void Main(string[] args)
         {
-            ClienteBLL clientes = new ClienteBLL();
+            Console.WriteLine("CASO 1: registrar a Ana (esperado: queda 1 cliente)");
+            Cliente ana = new Cliente();
+            ana.Nombre = "Ana";
+            ana.Dni = "30111222";
+            ClienteService.Registrar(ana);
+            Console.WriteLine("   Clientes: " + ClienteService.ObtenerTodos().Count);
+
+            Console.WriteLine("CASO 2: registrar otro con el mismo DNI (esperado: error)");
             try
             {
-                clientes.Registrar("Ana", "30111222");
-                clientes.Registrar("", "1");          // provoca la regla
+                Cliente otro = new Cliente();
+                otro.Nombre = "Otro";
+                otro.Dni = "30111222";
+                ClienteService.Registrar(otro);
             }
-            catch (ReglaDeNegocioException ex)
+            catch (Exception ex)
             {
-                Console.WriteLine("Error: " + ex.Message);
+                Console.WriteLine("   Error: " + ex.Message);
             }
+
             Console.ReadKey();
         }
     }
 }
 ```
+
+**Las referencias:** UI → Domain, BLL · BLL → Domain, DAL · DAL → Domain. La UI **nunca** llama al repositorio: siempre pasa por el servicio.
 
 ## 3. Puntos de la grilla: cómo conseguir los 100
 
@@ -151,8 +174,8 @@ namespace UI
 | **Patrones** | Que estén **todos los participantes**, que el patrón se **use** de verdad y que no esté forzado | Tabla de participantes en papel; un caso de la demo por patrón; comentario `// PATRÓN X: rol Y` |
 | **Interfaz de usuario** | Que funcione, que muestre los errores y que **evidencie lo pedido** ("dos usuarios distintos", "menú según el perfil") | Hacer la demo que pide el enunciado; mensajes claros; nada de lógica en los forms |
 | **Capas** | Un proyecto por capa, referencias correctas, BLL con reglas | La tabla de referencias; UI sin `using DAL;` |
-| **Persistencia** | Repositorio detrás de una interfaz (memoria o BD); los datos sobreviven entre pantallas | Interfaz `IRepositorio`; Singleton de datos en memoria; script SQL si te lo piden |
-| **Claridad y documentación** | Nombres claros en español, PascalCase, sin código muerto ni `using` sin usar, comentarios útiles | `Ctrl+K, Ctrl+D`; borrar lo no usado; `///` en las clases del patrón |
+| **Persistencia** | Que los datos se guarden en la **DAL** (memoria o BD) y no sueltos en la UI o en la BLL | Repositorio `static` en memoria; si te lo piden, el script SQL y [la versión con SQL Server](04-repositorio-memoria-y-sql.md#3-el-mismo-repositorio-en-sql-server) |
+| **Claridad y documentación** | Nombres claros en español, PascalCase, sin código muerto ni `using` sin usar, comentarios útiles | `Ctrl+K, Ctrl+D`; borrar lo no usado; comentarios en las clases del patrón |
 
 ## 4. Si te quedan 5 minutos
 

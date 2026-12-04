@@ -36,7 +36,7 @@ CREATE TABLE Permiso_Permiso (
 CREATE TABLE Usuario (
     Id            INT IDENTITY PRIMARY KEY,
     NombreUsuario VARCHAR(50)  NOT NULL UNIQUE,
-    PasswordHash  CHAR(64)     NOT NULL      -- SHA-256 en hexadecimal; NUNCA la clave en texto plano
+    Password      VARCHAR(100) NOT NULL      -- en un sistema real se guarda el hash, no la clave
 );
 
 -- Perfiles o patentes asignados a cada usuario (N a N)
@@ -59,46 +59,48 @@ Para armar el árbol en C#: se leen todos los permisos, se crea un `Patente` o u
 
 ## 3. ADO.NET (cómo se ve un repositorio SQL)
 
+> Explicación paso a paso, comparada con la versión en memoria: [El repositorio: en memoria y en SQL Server](../programacion/04-repositorio-memoria-y-sql.md).
+
 En .NET Framework, `System.Data.SqlClient` ya viene incluido (Agregar referencia → System.Data).
 
 ```csharp
 using System.Data.SqlClient;
 
-public class UsuarioRepositorioSql : IUsuarioRepositorio      // misma interfaz que el de memoria
+public static class UsuarioRepositorySql      // mismos métodos que el UsuarioRepository de memoria
 {
-    private readonly string _cadena;
-    public UsuarioRepositorioSql(string cadenaConexion) { _cadena = cadenaConexion; }
+    private static string cadena = "Data Source=.;Initial Catalog=Login;Integrated Security=True";
 
-    public Usuario BuscarPorNombre(string nombreUsuario)
+    public static Usuario BuscarPorNombre(string nombre)
     {
-        using (SqlConnection cn = new SqlConnection(_cadena))
+        using (SqlConnection cn = new SqlConnection(cadena))
         using (SqlCommand cmd = new SqlCommand(
-            "SELECT Id, NombreUsuario, PasswordHash FROM Usuario WHERE NombreUsuario = @nombre", cn))
+            "SELECT NombreUsuario, Password FROM Usuario WHERE NombreUsuario = @nombre", cn))
         {
-            cmd.Parameters.AddWithValue("@nombre", nombreUsuario);   // parámetros: evitan inyección SQL
+            cmd.Parameters.AddWithValue("@nombre", nombre);   // parámetros: evitan inyección SQL
             cn.Open();
             using (SqlDataReader dr = cmd.ExecuteReader())
             {
                 if (!dr.Read()) return null;
-                return new Usuario(dr.GetInt32(0), dr.GetString(1), dr.GetString(2));
+                Usuario usuario = new Usuario();
+                usuario.Nombre = dr.GetString(0);
+                usuario.Password = dr.GetString(1);
+                return usuario;   // después se cargan sus perfiles con otra consulta a Usuario_Permiso
             }
         }
     }
 
-    public void Agregar(Usuario u)
+    public static void Agregar(Usuario u)
     {
-        using (SqlConnection cn = new SqlConnection(_cadena))
+        using (SqlConnection cn = new SqlConnection(cadena))
         using (SqlCommand cmd = new SqlCommand(
-            "INSERT INTO Usuario (NombreUsuario, PasswordHash) VALUES (@n, @h)", cn))
+            "INSERT INTO Usuario (NombreUsuario, Password) VALUES (@n, @p)", cn))
         {
-            cmd.Parameters.AddWithValue("@n", u.NombreUsuario);
-            cmd.Parameters.AddWithValue("@h", u.PasswordHash);
+            cmd.Parameters.AddWithValue("@n", u.Nombre);
+            cmd.Parameters.AddWithValue("@p", u.Password);
             cn.Open();
             cmd.ExecuteNonQuery();
         }
     }
-
-    public List<Usuario> ObtenerTodos() { /* SELECT + while (dr.Read()) */ throw new NotImplementedException(); }
 }
 ```
 
@@ -107,7 +109,7 @@ Puntos que suman en un examen:
 - **Parámetros** (`@nombre`), **nunca** concatenar strings: así se evita la **inyección SQL**.
 - La cadena de conexión va en **`App.config`** (`<connectionStrings>`) y se lee con `ConfigurationManager.ConnectionStrings["Main"].ConnectionString` (hay que referenciar `System.Configuration`).
 - `ExecuteReader` (SELECT), `ExecuteNonQuery` (INSERT, UPDATE, DELETE), `ExecuteScalar` (un solo valor, por ejemplo `SELECT SCOPE_IDENTITY()`).
-- Como implementa **la misma interfaz**, cambiar de memoria a SQL **no toca la BLL**. Es la razón de ser de la DAL.
+- Como tiene **los mismos métodos** que el repositorio en memoria, pasar a SQL solo cambia la DAL: la BLL sigue llamando a `BuscarPorNombre`. Es la razón de ser de la DAL. (Con una **interfaz** `IUsuarioRepository` que implementen los dos, el cambio es todavía más limpio.)
 
 ## 4. Tablas del Tema 1 (restaurantes): ejercicio
 
